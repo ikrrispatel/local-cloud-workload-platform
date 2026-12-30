@@ -1,0 +1,24 @@
+=== RUN   TestProfile
+    bench_test.go:188: noop-sync n=200 ops/s=3669.5 p50=246 p95=447 p99=504 us metadata=24856
+    bench_test.go:188: steady-step n=200 ops/s=5457.4 p50=176 p95=217 p99=333 us metadata=24856
+    bench_test.go:188: api-in-process n=3000 ops/s=25112.0 p50=38 p95=43 p99=87 us metadata=24856
+--- PASS: TestProfile (0.41s)
+PASS
+        0.61 real         0.23 user         0.03 sys
+            19611648  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1445  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 261  signals received
+                 170  voluntary context switches
+                1312  involuntary context switches
+          4425282391  instructions retired
+           890734426  cycles elapsed
+            11682440  peak memory footprint

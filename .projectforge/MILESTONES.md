@@ -14,8 +14,8 @@
 | M10 | Authenticated API and metrics | yes | M09 | api.go | go test -run "TestAPI|TestSpec" | `596b8345fd23523d07bdb7f9dd595b60a2fc34b0` | verified | validated |  |
 | M11 | Operator CLI | yes | M10 | main.go | go test -run "TestCLI|TestAPI" && go build -o ../../.tooling/p019/keelsprig . | `297249855756b72786fe89fcc0b06549d1241a13` | verified | validated |  |
 | M12 | Interactive console and accessibility | yes | M11 | ui | node --check ui/app.js && test -s reports/console-390.png && test -s reports/console-1360.png && go test ./... | `5f481ca0d0332b0111cecf69f05ed54a8d2c9d28` | verified |  |
-| M13 | Fault and deployment experiments | yes | M12 | integration_test.go | test "$(grep -c orphan_count=0 reports/docker.txt)" = 2 && grep -q "^PASS" reports/docker.txt |  | validated |  |
-| M14 | Scheduling experiments and profiling | yes | M13 | bench_test.go | paired traces zero capacity breaches and latency |  | planned |  |
+| M13 | Fault and deployment experiments | yes | M12 | integration_test.go | test "$(grep -c orphan_count=0 reports/docker.txt)" = 2 && grep -q "^PASS" reports/docker.txt | `03a44c3db0fad52bb2e60fa03524c042a88a8715` | verified |  |
+| M14 | Scheduling experiments and profiling | yes | M13 | bench_test.go | python3 scripts/summary.py > /dev/null && go test ./... |  | validated |  |
 | M15 | CI and security controls | yes | M14 | .github | race vet scanners dependency and threat review |  | planned |  |
 | M16 | Independent review and remediation | yes | M15 | reports/review.md | fresh review and regression tests |  | planned |  |
 | M17 | Technical documentation and evidence | yes | M16 | docs | reproduction interview and links |  | planned |  |

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
@@ -156,6 +157,13 @@ func (db *Store) edit(fn func(*State) error) error {
 	}
 	if e = fn(s); e != nil {
 		return e
+	}
+	after, err := json.Marshal(s)
+	if err != nil {
+		return err
+	}
+	if bytes.Equal(b, after) {
+		return nil
 	}
 	return db.save(s)
 }

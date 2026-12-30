@@ -86,3 +86,8 @@ M12 UI verification. scripts/browser.sh passed using Chromium at 1360 and 390 px
 - M13 -> in_progress; evidence=none; commit=pending
 - M13 -> implemented; evidence=none; commit=pending
 - M13 -> validated; evidence=test "$(grep -c orphan_count=0 reports/docker.txt)" = 2 && grep -q "^PASS" reports/docker.txt; commit=pending
+- M13 -> committed; evidence=none; commit=03a44c3db0fad52bb2e60fa03524c042a88a8715
+- M13 -> verified; evidence=test "$(grep -c orphan_count=0 reports/docker.txt)" = 2 && grep -q "^PASS" reports/docker.txt; commit=03a44c3db0fad52bb2e60fa03524c042a88a8715
+- M14 -> in_progress; evidence=none; commit=pending
+- M14 -> implemented; evidence=none; commit=pending
+- M14 -> validated; evidence=python3 scripts/summary.py > /dev/null && go test ./...; commit=pending

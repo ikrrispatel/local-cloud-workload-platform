@@ -1,0 +1,18 @@
+ok  	github.com/ikrrispatel/local-cloud-workload-platform	0.395s
+=== RUN   TestProfile
+    bench_test.go:188: noop-sync n=200 ops/s=119.8 p50=8022 p95=9976 p99=10593 us metadata=24855
+    bench_test.go:188: steady-step n=200 ops/s=111.4 p50=8986 p95=10972 p99=11944 us metadata=24855
+    bench_test.go:188: api-in-process n=3000 ops/s=20081.8 p50=41 p95=89 p99=152 us metadata=24855
+--- PASS: TestProfile (3.84s)
+=== RUN   TestProfile
+    bench_test.go:188: noop-sync n=200 ops/s=108.5 p50=9019 p95=11006 p99=11551 us metadata=24856
+    bench_test.go:188: steady-step n=200 ops/s=107.9 p50=9011 p95=11029 p99=14573 us metadata=24856
+    bench_test.go:188: api-in-process n=3000 ops/s=19934.9 p50=41 p95=88 p99=148 us metadata=24856
+--- PASS: TestProfile (4.09s)
+=== RUN   TestProfile
+    bench_test.go:188: noop-sync n=200 ops/s=106.2 p50=9092 p95=11051 p99=11992 us metadata=24854
+    bench_test.go:188: steady-step n=200 ops/s=111.0 p50=9003 p95=10930 p99=11062 us metadata=24854
+    bench_test.go:188: api-in-process n=3000 ops/s=20094.5 p50=41 p95=89 p99=143 us metadata=24854
+--- PASS: TestProfile (4.06s)
+PASS
+ok  	github.com/ikrrispatel/local-cloud-workload-platform	12.086s
