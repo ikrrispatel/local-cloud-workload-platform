@@ -1,0 +1,258 @@
+package main
+
+import (
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"sync"
+	"sync/atomic"
+	"syscall"
+	"time"
+)
+
+type Replica struct {
+	Name, ID, Phase                string
+	Spec                           Spec
+	Revision, Worker, Port, Misses int
+	Created                        int64
+	CPUTime, Bytes                 uint64
+}
+type Revision struct {
+	Generation int
+	Spec       Spec
+}
+type App struct {
+	Spec                         Spec
+	Generation, Revision         int
+	History                      []Revision
+	Replicas                     []*Replica
+	Deleting                     bool
+	Failures                     int
+	RetryAt, Changed, DurationMS int64
+	Phase, Reason                string
+}
+type Event struct {
+	Time          int64
+	Name, Message string
+	Generation    int
+}
+type State struct {
+	Format, Sequence, Serial int
+	Owner, Image             string
+	Apps                     map[string]*App
+	Events                   []Event
+}
+
+func now() int64 { return time.Now().UnixMilli() }
+func (s *State) event(a *App, msg string) {
+	s.Events = append(s.Events, Event{now(), a.Spec.Name, msg, a.Generation})
+	if len(s.Events) > 128 {
+		s.Events = s.Events[len(s.Events)-128:]
+	}
+}
+func (s *State) bins(app string) []Bin {
+	b := inventory()
+	for name, a := range s.Apps {
+		for _, r := range a.Replicas {
+			x := &b[r.Worker-1]
+			x.Used = x.Used.Add(r.Spec.Limit)
+			x.Requested = x.Requested.Add(r.Spec.Request)
+			if name == app && a.Spec.Spread {
+				x.Excluded = true
+			}
+		}
+	}
+	return b
+}
+
+type Store struct {
+	mu      sync.Mutex
+	current atomic.Pointer[State]
+	dir     string
+	lease   *os.File
+}
+
+func (db *Store) load() *State { return db.current.Load() }
+func (db *Store) close()       { db.lease.Close() }
+func openStore(dir, image string) (*Store, error) {
+	if !digest.MatchString(image) {
+		return nil, invalid
+	}
+	if e := os.MkdirAll(dir, 0700); e != nil {
+		return nil, e
+	}
+	l, e := os.OpenFile(filepath.Join(dir, "lock"), os.O_CREATE|os.O_RDWR, 0600)
+	if e != nil {
+		return nil, e
+	}
+	if e = syscall.Flock(int(l.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); e != nil {
+		l.Close()
+		return nil, e
+	}
+	db := &Store{dir: dir, lease: l}
+	s := new(State)
+	b, e := os.ReadFile(filepath.Join(dir, "state"))
+	if errors.Is(e, os.ErrNotExist) {
+		var id [16]byte
+		rand.Read(id[:])
+		s = &State{Format: 1, Image: image, Owner: hex.EncodeToString(id[:]), Apps: map[string]*App{}}
+		e = db.save(s)
+	} else if e == nil {
+		if json.Unmarshal(b, s) != nil || s.Format != 1 || s.Image != image || s.Apps == nil || len(s.Owner) != 32 {
+			e = invalid
+		}
+		db.current.Store(s)
+	}
+	if e != nil {
+		db.close()
+		return nil, e
+	}
+	return db, nil
+}
+func (db *Store) save(s *State) error {
+	b, e := json.Marshal(s)
+	if e != nil {
+		return e
+	}
+	tmp := filepath.Join(db.dir, "next")
+	f, e := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
+	if e != nil {
+		return e
+	}
+	if _, e = f.Write(b); e == nil {
+		e = f.Sync()
+	}
+	ce := f.Close()
+	if e != nil {
+		return e
+	}
+	if ce != nil {
+		return ce
+	}
+	if e = os.Rename(tmp, filepath.Join(db.dir, "state")); e != nil {
+		return e
+	}
+	db.current.Store(s)
+	d, e := os.Open(db.dir)
+	if e != nil {
+		return e
+	}
+	defer d.Close()
+	return d.Sync()
+}
+func (db *Store) edit(fn func(*State) error) error {
+	db.mu.Lock()
+	defer db.mu.Unlock()
+	s := new(State)
+	b, e := json.Marshal(db.load())
+	if e != nil {
+		return e
+	}
+	if e = json.Unmarshal(b, s); e != nil {
+		return e
+	}
+	if e = fn(s); e != nil {
+		return e
+	}
+	return db.save(s)
+}
+
+var conflict = errors.New("stale generation or deleting")
+var quota = errors.New("project quota exceeded")
+
+type Change struct {
+	Action, Name string
+	Generation   int
+	Count        *int
+	Spec         Spec
+}
+
+func (db *Store) change(c Change) error {
+	return db.edit(func(s *State) error {
+		name := c.Name
+		if c.Action == "apply" {
+			if name != "" || c.Count != nil {
+				return invalid
+			}
+			name = c.Spec.Name
+		} else if c.Spec != (Spec{}) || c.Action != "scale" && c.Count != nil {
+			return invalid
+		}
+		if !identity.MatchString(name) {
+			return invalid
+		}
+		a := s.Apps[name]
+		if a == nil {
+			if c.Generation != 0 || c.Action != "apply" {
+				return conflict
+			}
+			if len(s.Apps) >= 16 {
+				return quota
+			}
+			a = &App{}
+			s.Apps[name] = a
+		}
+		if a.Generation != c.Generation || a.Deleting {
+			return conflict
+		}
+		old := a.Spec
+		next := old
+		switch c.Action {
+		case "apply":
+			next = c.Spec
+		case "scale":
+			if c.Count == nil {
+				return invalid
+			}
+			next.Replicas = *c.Count
+		case "rollback":
+			if len(a.History) == 0 {
+				return conflict
+			}
+			next = a.History[len(a.History)-1].Spec
+		case "delete":
+			a.Deleting = true
+			next.Replicas = 0
+		default:
+			return invalid
+		}
+		if e := next.validate(s.Image); e != nil {
+			return e
+		}
+		if a.Generation > 0 {
+			a.History = append(a.History, Revision{a.Generation, old})
+			if len(a.History) > 8 {
+				a.History = a.History[1:]
+			}
+		}
+		s.Sequence++
+		a.Generation = s.Sequence
+		old.Replicas = next.Replicas
+		if old != next {
+			a.Revision = s.Sequence
+		}
+		a.Spec = next
+		a.Phase = "Pending"
+		a.Changed = now()
+		a.DurationMS = 0
+		a.Failures = 0
+		a.RetryAt = 0
+		a.Reason = ""
+		total := Resources{}
+		count := 0
+		for _, w := range s.Apps {
+			for range w.Spec.Replicas {
+				count++
+				total = total.Add(w.Spec.Limit)
+			}
+		}
+		if count > 24 || !total.Fits(Resources{3500, 1792}) {
+			return quota
+		}
+		s.event(a, c.Action)
+		return nil
+	})
+}
