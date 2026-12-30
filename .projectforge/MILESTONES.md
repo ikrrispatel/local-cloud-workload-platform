@@ -3,8 +3,8 @@
 | ID | Milestone | Applicable | Dependencies | Applicability rationale | Validation command/evidence | Commit | Status | Commit rationale |
 |---|---|---|---|---|---|---|---|---|
 | M01 | Architecture references and dependencies | yes |  | references | test "$(grep -c github.com references/REFERENCE_ANALYSIS.md)" = 15 && go mod verify && test -s webtest/package-lock.json | `ca5e8de76aeba9fcf6d153bcd267190e2977f88e` | verified |  |
-| M02 | Strict workload contract | yes | M01 | spec.go | go test -run TestSpec |  | validated |  |
-| M03 | Placement and resource inventory | yes | M02 | schedule.go | TestPlace differential capacity oracle |  | planned |  |
+| M02 | Strict workload contract | yes | M01 | spec.go | go test -run TestSpec | `9da99a76d5f39b484e3b1ec909438220626fbb21` | verified |  |
+| M03 | Placement and resource inventory | yes | M02 | schedule.go | go test -run TestPlace |  | validated |  |
 | M04 | Durable admission and history | yes | M03 | store.go | TestStore CAS quota restart torn write |  | planned |  |
 | M05 | Runtime abstraction and simulation | yes | M04 | runtime.go | TestSim ownership and lifecycle |  | planned |  |
 | M06 | Docker and constrained image | yes | M05 | docker.go | TestDocker real cgroups labels and cleanup |  | planned |  |
