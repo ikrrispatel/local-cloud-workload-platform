@@ -37,3 +37,10 @@ func TestSpec(t *testing.T) {
 		}
 	}
 }
+func TestExplicitReplicaCount(t *testing.T) {
+	b, _ := json.Marshal(example())
+	var s Spec
+	if strict([]byte(strings.Replace(string(b), `"Replicas":2,`, "", 1)), &s) == nil {
+		t.Fatal("implicit scale to zero")
+	}
+}

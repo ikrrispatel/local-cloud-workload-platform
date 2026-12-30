@@ -40,7 +40,7 @@ func run(args []string) error {
 	path := filepath.Join(home, "token")
 	cmd := args[0]
 	if cmd == "init" {
-		if e := os.MkdirAll(home, 0700); e != nil {
+		if e := privateDir(home); e != nil {
 			return e
 		}
 		f, e := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
@@ -58,7 +58,12 @@ func run(args []string) error {
 		if len(args) < 2 {
 			return errInvalid
 		}
-		b, e := os.ReadFile(args[1])
+		f, e := os.Open(args[1])
+		if e != nil {
+			return e
+		}
+		defer f.Close()
+		b, e := io.ReadAll(io.LimitReader(f, 8193))
 		if e != nil {
 			return e
 		}
@@ -75,7 +80,10 @@ func run(args []string) error {
 			return json.NewEncoder(os.Stdout).Encode(spec)
 		}
 	}
-	raw, e := os.ReadFile(path)
+	if e := privateDir(home); e != nil {
+		return e
+	}
+	raw, e := privateRead(path)
 	if e != nil {
 		return e
 	}
@@ -155,6 +163,11 @@ func serve(home, image, token string) error {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 	var rt Runtime = simulate()
+	if image == simID {
+		if e = db.resetSim(); e != nil {
+			return e
+		}
+	}
 	if image != simID {
 		socket := os.Getenv("KS_SOCKET")
 		if !filepath.IsAbs(socket) {

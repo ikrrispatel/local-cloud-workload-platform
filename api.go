@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/subtle"
 	"encoding/json"
 	"errors"
@@ -20,6 +21,9 @@ func api(c *Controller, token string, wake chan<- struct{}) http.Handler {
 	slots := make(chan struct{}, 16)
 	stats := new(counters)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(r.Context(), 6*time.Second)
+		defer cancel()
+		r = r.WithContext(ctx)
 		start := time.Now()
 		stats.requests.Add(1)
 		defer func() { stats.micros.Add(uint64(time.Since(start).Microseconds())) }()
@@ -59,7 +63,7 @@ func api(c *Controller, token string, wake chan<- struct{}) http.Handler {
 				fail(400)
 				return
 			}
-			if e = c.db.change(change); e != nil {
+			if e = c.db.changeContext(ctx, change); e != nil {
 				switch {
 				case errors.Is(e, errConflict):
 					fail(409)

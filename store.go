@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
@@ -82,10 +83,10 @@ func openStore(dir, image string) (*Store, error) {
 	if !digest.MatchString(image) {
 		return nil, errInvalid
 	}
-	if e := os.MkdirAll(dir, 0700); e != nil {
+	if e := privateDir(dir); e != nil {
 		return nil, e
 	}
-	l, e := os.OpenFile(filepath.Join(dir, "lock"), os.O_CREATE|os.O_RDWR, 0600)
+	l, e := privateOpen(filepath.Join(dir, "lock"), os.O_CREATE|os.O_RDWR)
 	if e != nil {
 		return nil, e
 	}
@@ -95,14 +96,14 @@ func openStore(dir, image string) (*Store, error) {
 	}
 	db := &Store{dir: dir, lease: l}
 	s := new(State)
-	b, e := os.ReadFile(filepath.Join(dir, "state"))
+	b, e := privateRead(filepath.Join(dir, "state"))
 	if errors.Is(e, os.ErrNotExist) {
 		var id [16]byte
 		rand.Read(id[:])
 		s = &State{Format: 1, Image: image, Owner: hex.EncodeToString(id[:]), Apps: map[string]*App{}}
 		e = db.save(s)
 	} else if e == nil {
-		if json.Unmarshal(b, s) != nil || s.Format != 1 || s.Image != image || s.Apps == nil || len(s.Owner) != 32 {
+		if json.Unmarshal(b, s) != nil || !s.valid(b, image) {
 			e = errInvalid
 		}
 		db.current.Store(s)
@@ -118,11 +119,12 @@ func (db *Store) save(s *State) error {
 	if e != nil {
 		return e
 	}
-	tmp := filepath.Join(db.dir, "next")
-	f, e := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
+	f, e := os.CreateTemp(db.dir, ".write-")
 	if e != nil {
 		return e
 	}
+	tmp := f.Name()
+	defer os.Remove(tmp)
 	if _, e = f.Write(b); e == nil {
 		e = f.Sync()
 	}
@@ -145,8 +147,20 @@ func (db *Store) save(s *State) error {
 	return d.Sync()
 }
 func (db *Store) edit(fn func(*State) error) error {
-	db.mu.Lock()
+	return db.editContext(context.Background(), fn)
+}
+func (db *Store) editContext(ctx context.Context, fn func(*State) error) error {
+	for !db.mu.TryLock() {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(time.Millisecond):
+		}
+	}
 	defer db.mu.Unlock()
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
 	s := new(State)
 	b, e := json.Marshal(db.load())
 	if e != nil {
@@ -179,7 +193,10 @@ type Change struct {
 }
 
 func (db *Store) change(c Change) error {
-	return db.edit(func(s *State) error {
+	return db.changeContext(context.Background(), c)
+}
+func (db *Store) changeContext(ctx context.Context, c Change) error {
+	return db.editContext(ctx, func(s *State) error {
 		name := c.Name
 		if c.Action == "apply" {
 			if name != "" || c.Count != nil {
@@ -241,6 +258,13 @@ func (db *Store) change(c Change) error {
 		old.Replicas = next.Replicas
 		if old != next {
 			a.Revision = s.Sequence
+		}
+		for _, r := range a.Replicas {
+			spec := r.Spec
+			spec.Replicas = next.Replicas
+			if spec == next && r.Phase != "Stopping" {
+				r.Revision = a.Revision
+			}
 		}
 		a.Spec = next
 		a.Phase = "Pending"

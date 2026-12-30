@@ -9,7 +9,7 @@ import (
 )
 
 func TestStore(t *testing.T) {
-	dir := t.TempDir()
+	dir := testHome(t)
 	db, e := openStore(dir, simID)
 	if e != nil {
 		t.Fatal(e)

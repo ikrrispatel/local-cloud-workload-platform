@@ -14,9 +14,9 @@ try {
   await p.fill("#key",readFileSync(process.env.KS_HOME+"/token","utf8"));await click("Connect");
   await wait("No workloads deployed");
   await click("New workload");await click("Deploy");await wait("2 / 2");
-  await click("Logs");await p.locator("#output").filter({hasText:/started|simulated/}).waitFor();
+  await click("Inspect");await wait("atlas");await click("Close");await click("Logs");await p.locator("#output").filter({hasText:/started|simulated/}).waitFor();
   await click("Close");
-  await p.screenshot({path:"reports/console-"+width+".png",fullPage:true});
+  await p.screenshot({path:"reports/"+(process.env.KS_IMAGE?"docker":"console")+"-"+width+".png",fullPage:true});
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   p.on("dialog",d=>d.accept());
   await click("Scale up");await wait("3 / 3");

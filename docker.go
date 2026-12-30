@@ -79,14 +79,16 @@ func (d *Docker) call(ctx context.Context, method, path string, in, out any) err
 
 type object map[string]any
 type networkInfo struct {
-	ID     string
-	Labels map[string]string
+	Driver  string
+	Options map[string]string
+	ID      string
+	Labels  map[string]string
 }
 
 func (d *Docker) net(ctx context.Context) (networkInfo, error) {
 	var n networkInfo
 	e := d.call(ctx, "GET", "networks/"+d.network, nil, &n)
-	if e == nil && (n.Labels[ownerKey] != d.owner || !runtimeID.MatchString(n.ID)) {
+	if e == nil && (n.Driver != "bridge" || n.Options["com.docker.network.bridge.enable_icc"] != "false" || n.Labels[ownerKey] != d.owner || !runtimeID.MatchString(n.ID)) {
 		e = errForeign
 	}
 	return n, e
@@ -125,15 +127,17 @@ func (d *Docker) Create(ctx context.Context, r *Replica) error {
 }
 
 type inspection struct {
+	Mounts          []object
 	ID, Image, Name string
 	Config          struct {
 		Labels map[string]string
 		User   string
 	}
 	HostConfig struct {
-		ReadonlyRootfs, Privileged  bool
-		NanoCpus, Memory, PidsLimit int64
-		CapDrop, SecurityOpt        []string
+		ReadonlyRootfs, Privileged              bool
+		NanoCpus, Memory, PidsLimit, MemorySwap int64
+		CapAdd                                  []string
+		CapDrop, SecurityOpt                    []string
 	}
 	State           struct{ Status string }
 	NetworkSettings struct {
@@ -178,7 +182,7 @@ func (d *Docker) Inspect(ctx context.Context, r *Replica) (Observation, error) {
 	o := Observation{ID: x.ID, Status: x.State.Status}
 	h := x.HostConfig
 	l := r.Spec.Limit
-	o.Drift = h.Privileged || !h.ReadonlyRootfs || h.NanoCpus != int64(l.CPU)*1e6 || h.Memory != int64(l.Memory)<<20 || h.PidsLimit != 32 || x.Config.User != "65532:65532" || strings.Join(h.CapDrop, ",") != "ALL" || !strings.Contains(strings.Join(h.SecurityOpt, ","), "no-new-privileges")
+	o.Drift = len(x.Mounts) != 0 || len(h.CapAdd) != 0 || h.MemorySwap != h.Memory || h.Privileged || !h.ReadonlyRootfs || h.NanoCpus != int64(l.CPU)*1e6 || h.Memory != int64(l.Memory)<<20 || h.PidsLimit != 32 || x.Config.User != "65532:65532" || strings.Join(h.CapDrop, ",") != "ALL" || strings.Join(h.SecurityOpt, ",") != "no-new-privileges"
 	if o.Status != "running" || o.Drift {
 		return o, nil
 	}
@@ -285,4 +289,41 @@ func (d *Docker) cleanup(ctx context.Context) error {
 		return e
 	}
 	return d.call(ctx, "DELETE", "networks/"+n.ID, nil, nil)
+}
+
+// Only a delayed Create can leave a never-started container outside durable intent.
+// Ignore running objects and any foreign or newer incarnation.
+func (d *Docker) reap(ctx context.Context, s *State) error {
+	var list []struct {
+		ID, State string
+		Labels    map[string]string
+	}
+	if e := d.call(ctx, "GET", "containers/json?all=1&filters="+d.filter(), nil, &list); e != nil {
+		return e
+	}
+	known := map[string]bool{}
+	for _, a := range s.Apps {
+		for _, r := range a.Replicas {
+			known[r.Name] = true
+		}
+	}
+	for _, x := range list {
+		name := x.Labels["io.keelsprig.replica"]
+		prefix := d.network + "-"
+		seq, e := strconv.Atoi(strings.TrimPrefix(name, prefix))
+		if x.State != "created" || known[name] || e != nil || !strings.HasPrefix(name, prefix) || seq < 1 || seq > s.Serial {
+			continue
+		}
+		r := &Replica{Name: name, ID: x.ID}
+		info, e := d.inspect(ctx, r)
+		if e != nil {
+			return e
+		}
+		if info.State.Status == "created" {
+			if e = d.Remove(ctx, r); e != nil {
+				return e
+			}
+		}
+	}
+	return nil
 }

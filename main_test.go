@@ -7,7 +7,7 @@ import (
 )
 
 func TestCLI(t *testing.T) {
-	t.Setenv("KS_HOME", t.TempDir())
+	t.Setenv("KS_HOME", testHome(t))
 	if run([]string{"init"}) != nil || run([]string{"init"}) == nil {
 		t.Fatal("exclusive token")
 	}

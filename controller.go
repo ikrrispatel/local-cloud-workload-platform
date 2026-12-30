@@ -42,17 +42,23 @@ func (s *State) reserve(a *App) {
 
 // The preceding committed phase is the durable intent. Lost replies are resolved by inspection.
 func (c *Controller) observe(ctx context.Context, s *State, a *App, r *Replica) (bool, error) {
+	obsolete := r.Revision != a.Revision
 	x, e := c.rt.Inspect(ctx, r)
 	if errors.Is(e, errMissing) {
 		if r.Phase == "Stopping" {
 			return true, nil
 		}
 		if r.Phase != "Scheduled" {
-			a.fail(s, "container disappeared")
+			if !obsolete {
+				a.fail(s, "container disappeared")
+			}
 			return true, nil
 		}
 		if a.Deleting || a.Revision != r.Revision || a.Spec.Replicas == 0 {
 			return true, nil
+		}
+		if now() < a.RetryAt || a.exhausted() {
+			return false, nil
 		}
 		if e = c.rt.Verify(ctx); e != nil {
 			a.fail(s, "image or runtime unavailable")
@@ -61,8 +67,8 @@ func (c *Controller) observe(ctx context.Context, s *State, a *App, r *Replica) 
 		if e = c.rt.Create(ctx, r); e != nil {
 			x, e = c.rt.Inspect(ctx, r)
 			if errors.Is(e, errMissing) {
-				a.fail(s, "create rejected")
-				return true, nil
+				a.fail(s, "unconfirmed create")
+				return a.exhausted(), nil
 			}
 			if e != nil {
 				return false, e
@@ -77,6 +83,9 @@ func (c *Controller) observe(ctx context.Context, s *State, a *App, r *Replica) 
 	r.Port = x.Port
 	r.CPUTime = x.CPUTime
 	r.Bytes = x.Bytes
+	if obsolete && x.Status == "created" {
+		r.Phase = "Stopping"
+	}
 	if r.Phase == "Stopping" {
 		if x.Status == "running" {
 			if e = c.rt.Stop(ctx, r); e != nil {
@@ -89,11 +98,22 @@ func (c *Controller) observe(ctx context.Context, s *State, a *App, r *Replica) 
 	switch {
 	case x.Drift || x.Status == "exited" || x.Status == "dead":
 		r.Phase = "Stopping"
-		a.fail(s, "exit or configuration drift")
+		if !obsolete {
+			a.fail(s, "exit or configuration drift")
+		}
 	case x.Status == "created":
 		if e = c.rt.Start(ctx, r); e != nil {
-			r.Phase = "Stopping"
-			a.fail(s, "start failed")
+			observed, check := c.rt.Inspect(ctx, r)
+			if check != nil {
+				return false, check
+			}
+			if observed.Status == "running" {
+				r.Phase = "Starting"
+				r.Created = now()
+			} else {
+				r.Phase = "Stopping"
+				a.fail(s, "start failed")
+			}
 		} else {
 			r.Phase = "Starting"
 			r.Created = now()
@@ -106,20 +126,33 @@ func (c *Controller) observe(ctx context.Context, s *State, a *App, r *Replica) 
 		r.Misses++
 		if r.Misses >= 3 && now()-r.Created >= 1000 {
 			r.Phase = "Stopping"
-			a.fail(s, "readiness deadline")
+			if !obsolete {
+				a.fail(s, "readiness deadline")
+			}
 		}
 	}
 	return false, nil
 }
+func (a *App) exhausted() bool { return a.Failures >= 4 || a.Failures > 0 && a.Spec.Restart == "never" }
 func (c *Controller) step(ctx context.Context) error {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
 	begin := time.Now()
 	defer func() { c.Steps.Add(1); c.Micros.Add(uint64(time.Since(begin).Microseconds())) }()
 	return c.db.edit(func(s *State) error {
+		if d, ok := c.rt.(*Docker); ok {
+			if e := d.reap(ctx, s); e != nil {
+				c.Errors.Add(1)
+			}
+		}
 		for _, name := range slices.Sorted(maps.Keys(s.Apps)) {
 			a := s.Apps[name]
 			blocked := false
 			keep := a.Replicas[:0]
 			for _, r := range a.Replicas {
+				if a.Deleting || a.Spec.Replicas == 0 {
+					r.Phase = "Stopping"
+				}
 				prev := r.Phase
 				gone, e := c.observe(ctx, s, a, r)
 				if e != nil {
@@ -159,7 +192,7 @@ func (c *Controller) step(ctx context.Context) error {
 				}
 				continue
 			}
-			if a.Failures >= 4 || a.Failures > 0 && a.Spec.Restart == "never" {
+			if a.exhausted() {
 				a.Phase = "Failed"
 				continue
 			}

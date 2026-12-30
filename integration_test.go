@@ -20,6 +20,7 @@ func TestRealTrial(t *testing.T) {
 			if mode == "events" {
 				go d.Events(ctx, wake)
 			}
+			signals := 0
 			spec := example()
 			spec.Image = d.image
 			apply := func() {
@@ -64,6 +65,7 @@ func TestRealTrial(t *testing.T) {
 					if name == "kill" || passes > 0 {
 						select {
 						case <-wake:
+							signals++
 						case <-time.After(200 * time.Millisecond):
 						}
 					}
@@ -130,11 +132,26 @@ func TestRealTrial(t *testing.T) {
 			if healthy(current()) != 2 {
 				t.Fatal("retired old service")
 			}
+			original := map[string]bool{}
+			for _, r := range current().Replicas {
+				if r.Phase == "Healthy" {
+					original[r.ID] = true
+				}
+			}
 			trial("rollback", func() {
 				if e := c.db.change(Change{Action: "rollback", Name: "atlas", Generation: c.db.load().Sequence}); e != nil {
 					t.Fatal(e)
 				}
 			}, ready)
+			for _, r := range current().Replicas {
+				if !original[r.ID] {
+					t.Fatal("rollback lost original")
+				}
+			}
+			t.Logf("consumed signals=%d", signals)
+			if mode == "events" && signals == 0 {
+				t.Fatal("no event")
+			}
 			if e := c.db.change(Change{Action: "delete", Name: "atlas", Generation: c.db.load().Sequence}); e != nil {
 				t.Fatal(e)
 			}

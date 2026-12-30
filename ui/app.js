@@ -3,8 +3,13 @@ const $=x=>document.querySelector(x);
 const el=(tag,text,cls="")=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n};
 const modal=$("dialog");
 let key="",state,selected="",busy=false;
+function disconnect(){
+ key="";state=null;$("#console").hidden=true;$("#login").hidden=false;$("#mode").textContent="Disconnected";modal.close()
+}
 async function call(path,body){
- const res=await fetch(path,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:body&&JSON.stringify(body)});
+ let res;
+ try{res=await fetch(path,{redirect:"error",method:body?"POST":"GET",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:body&&JSON.stringify(body)})}catch(e){disconnect();throw e}
+ if(res.status===401)disconnect();
  if(!res.ok)throw Error(({401:"Access denied",409:"State changed. Refresh and retry.",400:"Invalid workload",422:"Quota exceeded"})[res.status]||"Request failed "+res.status);
  return res.text()
 }

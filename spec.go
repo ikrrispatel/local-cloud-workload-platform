@@ -82,6 +82,9 @@ func strict(b []byte, out any) error {
 				return false
 			}
 		}
+		if t == reflect.TypeOf(Spec{}) && !seen["Replicas"] {
+			return false
+		}
 		end, e := d.Token()
 		return e == nil && end == json.Delim('}')
 	}

@@ -1,0 +1,20 @@
+    docker_test.go:66: image=sha256:d379875176bfca1dfb4b8c0a8968942620a299672644ad85f65f09abea1184ae create=23.602042ms start=63.410208ms ready=91.203958ms memory.current=4579328 cpu_usec=13094
+=== RUN   TestRealTrial
+=== RUN   TestRealTrial/poll
+    integration_test.go:101: initial elapsed_ms=1154 detection_ms=0 start_ms=0 passes=5 peak_reserved=2 requests=0 failed=0 route_mean_us=0
+    integration_test.go:104: rolling elapsed_ms=2082 detection_ms=0 start_ms=0 passes=8 peak_reserved=3 requests=80 failed=0 route_mean_us=5266
+    integration_test.go:118: kill elapsed_ms=1547 detection_ms=322 start_ms=1323 passes=6 peak_reserved=2 requests=55 failed=0 route_mean_us=7105
+    integration_test.go:128: recreate elapsed_ms=1823 detection_ms=0 start_ms=0 passes=7 peak_reserved=2 requests=81 failed=58 route_mean_us=1532
+    integration_test.go:131: unhealthy elapsed_ms=1719 detection_ms=0 start_ms=0 passes=8 peak_reserved=3 requests=65 failed=0 route_mean_us=5353
+    integration_test.go:141: rollback elapsed_ms=169 detection_ms=0 start_ms=0 passes=1 peak_reserved=2 requests=6 failed=0 route_mean_us=4889
+    integration_test.go:151: consumed signals=0
+    integration_test.go:166: engine_calls=441 mean_us=6954 orphan_count=0
+=== RUN   TestRealTrial/events
+    integration_test.go:101: initial elapsed_ms=481 detection_ms=0 start_ms=0 passes=5 peak_reserved=2 requests=0 failed=0 route_mean_us=0
+    integration_test.go:104: rolling elapsed_ms=1001 detection_ms=0 start_ms=0 passes=8 peak_reserved=3 requests=39 failed=0 route_mean_us=4674
+    integration_test.go:118: kill elapsed_ms=724 detection_ms=118 start_ms=703 passes=7 peak_reserved=2 requests=24 failed=0 route_mean_us=8769
+    integration_test.go:128: recreate elapsed_ms=731 detection_ms=0 start_ms=0 passes=7 peak_reserved=2 requests=31 failed=16 route_mean_us=2588
+    integration_test.go:131: unhealthy elapsed_ms=1536 detection_ms=0 start_ms=0 passes=9 peak_reserved=3 requests=58 failed=0 route_mean_us=5521
+    integration_test.go:141: rollback elapsed_ms=155 detection_ms=0 start_ms=0 passes=1 peak_reserved=2 requests=6 failed=0 route_mean_us=4821
+    integration_test.go:151: consumed signals=20
+    integration_test.go:166: engine_calls=357 mean_us=6987 orphan_count=0

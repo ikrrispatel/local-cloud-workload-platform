@@ -1,25 +1,27 @@
 === RUN   TestDocker
-    docker_test.go:66: image=sha256:389e8a3988751af86216aa38dd2a7df3ab7f557bff9793d161749f635846f5f4 create=26.704167ms start=69.783666ms ready=102.917667ms memory.current=6770688 cpu_usec=13932
---- PASS: TestDocker (0.39s)
+    docker_test.go:66: image=sha256:d379875176bfca1dfb4b8c0a8968942620a299672644ad85f65f09abea1184ae create=23.582125ms start=53.173792ms ready=82.413625ms memory.current=4689920 cpu_usec=9765
+--- PASS: TestDocker (0.35s)
 === RUN   TestRealTrial
 === RUN   TestRealTrial/poll
-    integration_test.go:99: initial elapsed_ms=1136 detection_ms=0 start_ms=0 passes=5 peak_reserved=2 requests=0 failed=0 route_mean_us=0
-    integration_test.go:102: rolling elapsed_ms=2056 detection_ms=0 start_ms=0 passes=8 peak_reserved=3 requests=80 failed=0 route_mean_us=4760
-    integration_test.go:116: kill elapsed_ms=1516 detection_ms=313 start_ms=1296 passes=6 peak_reserved=2 requests=55 failed=0 route_mean_us=6647
-    integration_test.go:126: recreate elapsed_ms=1805 detection_ms=0 start_ms=0 passes=7 peak_reserved=2 requests=81 failed=58 route_mean_us=1508
-    integration_test.go:129: unhealthy elapsed_ms=1683 detection_ms=0 start_ms=0 passes=8 peak_reserved=3 requests=65 failed=0 route_mean_us=4974
-    integration_test.go:133: rollback elapsed_ms=1934 detection_ms=0 start_ms=0 passes=7 peak_reserved=2 requests=87 failed=60 route_mean_us=1366
-    integration_test.go:149: engine_calls=455 mean_us=7583 orphan_count=0
+    integration_test.go:101: initial elapsed_ms=1137 detection_ms=0 start_ms=0 passes=5 peak_reserved=2 requests=0 failed=0 route_mean_us=0
+    integration_test.go:104: rolling elapsed_ms=2070 detection_ms=0 start_ms=0 passes=8 peak_reserved=3 requests=80 failed=0 route_mean_us=4902
+    integration_test.go:118: kill elapsed_ms=1540 detection_ms=322 start_ms=1319 passes=6 peak_reserved=2 requests=56 failed=0 route_mean_us=6503
+    integration_test.go:128: recreate elapsed_ms=1833 detection_ms=0 start_ms=0 passes=7 peak_reserved=2 requests=82 failed=59 route_mean_us=1450
+    integration_test.go:131: unhealthy elapsed_ms=1705 detection_ms=0 start_ms=0 passes=8 peak_reserved=3 requests=66 failed=0 route_mean_us=5037
+    integration_test.go:141: rollback elapsed_ms=156 detection_ms=0 start_ms=0 passes=1 peak_reserved=2 requests=6 failed=0 route_mean_us=5264
+    integration_test.go:151: consumed signals=0
+    integration_test.go:166: engine_calls=444 mean_us=6791 orphan_count=0
 === RUN   TestRealTrial/events
-    integration_test.go:99: initial elapsed_ms=469 detection_ms=0 start_ms=0 passes=5 peak_reserved=2 requests=0 failed=0 route_mean_us=0
-    integration_test.go:102: rolling elapsed_ms=987 detection_ms=0 start_ms=0 passes=8 peak_reserved=3 requests=39 failed=0 route_mean_us=4676
-    integration_test.go:116: kill elapsed_ms=693 detection_ms=106 start_ms=676 passes=7 peak_reserved=2 requests=24 failed=0 route_mean_us=7913
-    integration_test.go:126: recreate elapsed_ms=732 detection_ms=0 start_ms=0 passes=7 peak_reserved=2 requests=31 failed=16 route_mean_us=2324
-    integration_test.go:129: unhealthy elapsed_ms=1504 detection_ms=0 start_ms=0 passes=9 peak_reserved=3 requests=58 failed=0 route_mean_us=5077
-    integration_test.go:133: rollback elapsed_ms=640 detection_ms=0 start_ms=0 passes=7 peak_reserved=2 requests=28 failed=17 route_mean_us=1858
-    integration_test.go:149: engine_calls=353 mean_us=7919 orphan_count=0
---- PASS: TestRealTrial (16.01s)
-    --- PASS: TestRealTrial/poll (10.54s)
-    --- PASS: TestRealTrial/events (5.47s)
+    integration_test.go:101: initial elapsed_ms=471 detection_ms=0 start_ms=0 passes=5 peak_reserved=2 requests=0 failed=0 route_mean_us=0
+    integration_test.go:104: rolling elapsed_ms=1024 detection_ms=0 start_ms=0 passes=8 peak_reserved=3 requests=40 failed=0 route_mean_us=4764
+    integration_test.go:118: kill elapsed_ms=731 detection_ms=116 start_ms=709 passes=7 peak_reserved=2 requests=25 failed=0 route_mean_us=8284
+    integration_test.go:128: recreate elapsed_ms=729 detection_ms=0 start_ms=0 passes=7 peak_reserved=2 requests=31 failed=16 route_mean_us=2336
+    integration_test.go:131: unhealthy elapsed_ms=1533 detection_ms=0 start_ms=0 passes=9 peak_reserved=3 requests=58 failed=0 route_mean_us=5338
+    integration_test.go:141: rollback elapsed_ms=166 detection_ms=0 start_ms=0 passes=1 peak_reserved=2 requests=6 failed=0 route_mean_us=5261
+    integration_test.go:151: consumed signals=20
+    integration_test.go:166: engine_calls=359 mean_us=6985 orphan_count=0
+--- PASS: TestRealTrial (13.92s)
+    --- PASS: TestRealTrial/poll (8.86s)
+    --- PASS: TestRealTrial/events (5.06s)
 PASS
-ok  	github.com/ikrrispatel/local-cloud-workload-platform	17.604s
+ok  	github.com/ikrrispatel/local-cloud-workload-platform	15.476s

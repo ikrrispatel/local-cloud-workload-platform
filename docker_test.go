@@ -14,7 +14,7 @@ func realEngine(t *testing.T) (*Docker, *Store) {
 	if image == "" {
 		t.Skip("set KS_IMAGE for Docker")
 	}
-	db, e := openStore(t.TempDir(), image)
+	db, e := openStore(testHome(t), image)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -77,5 +77,64 @@ func TestDocker(t *testing.T) {
 	}
 	if _, e = d.Inspect(ctx, r); !errors.Is(e, errMissing) {
 		t.Fatal(e)
+	}
+}
+
+// Called explicitly by scripts/browser.sh after its disposable server has stopped.
+func TestBrowserTeardown(t *testing.T) {
+	if os.Getenv("KS_BROWSER_TEARDOWN") != "yes" {
+		t.Skip("browser harness only")
+	}
+	home := os.Getenv("KS_HOME")
+	if _, e := os.Stat(home + "/browser-test"); e != nil {
+		t.Fatal(e)
+	}
+	db, e := openStore(home, os.Getenv("KS_IMAGE"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer db.close()
+	d := engine(os.Getenv("KS_SOCKET"), db.load())
+	if e = d.cleanup(context.Background()); e != nil {
+		t.Fatal(e)
+	}
+}
+func TestRealWorkerAndReap(t *testing.T) {
+	d, db := realEngine(t)
+	ctx := context.Background()
+	s := example()
+	s.Command = "worker"
+	s.Image = d.image
+	s.Replicas = 1
+	if e := db.change(Change{Action: "apply", Spec: s}); e != nil {
+		t.Fatal(e)
+	}
+	c := &Controller{db: db, rt: d}
+	for range 15 {
+		ticks(t, c, 1)
+		if healthy(db.load().Apps["atlas"]) == 1 {
+			break
+		}
+		time.Sleep(80 * time.Millisecond)
+	}
+	a := db.load().Apps["atlas"]
+	if healthy(a) != 1 {
+		t.Fatal("worker not ready")
+	}
+	if _, e := (&Router{c: c}).route(ctx, "atlas"); e == nil {
+		t.Fatal("worker routed")
+	}
+	if e := db.change(Change{Action: "delete", Name: "atlas", Generation: 1}); e != nil {
+		t.Fatal(e)
+	}
+	ticks(t, c, 2)
+	late := *a.Replicas[0]
+	late.ID = ""
+	if e := d.Create(ctx, &late); e != nil {
+		t.Fatal(e)
+	}
+	ticks(t, c, 1)
+	if _, e := d.Inspect(ctx, &late); !errors.Is(e, errMissing) {
+		t.Fatal("late create not reaped", e)
 	}
 }

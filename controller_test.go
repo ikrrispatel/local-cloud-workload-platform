@@ -7,7 +7,7 @@ import (
 )
 
 func harness(t *testing.T) (*Controller, *Sim) {
-	db, e := openStore(t.TempDir(), simID)
+	db, e := openStore(testHome(t), simID)
 	if e != nil {
 		t.Fatal(e)
 	}

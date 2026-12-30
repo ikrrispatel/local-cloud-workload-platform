@@ -1,18 +1,17 @@
-ok  	github.com/ikrrispatel/local-cloud-workload-platform	0.297s
 === RUN   TestProfile
-    bench_test.go:188: noop-sync n=200 ops/s=3991.6 p50=225 p95=367 p99=533 us metadata=24856
-    bench_test.go:188: steady-step n=200 ops/s=5777.1 p50=170 p95=184 p99=322 us metadata=24856
-    bench_test.go:188: api-in-process n=3000 ops/s=25426.2 p50=38 p95=43 p99=68 us metadata=24856
---- PASS: TestProfile (0.38s)
+    bench_test.go:188: noop-sync n=200 ops/s=3702.7 p50=242 p95=445 p99=590 us metadata=24857
+    bench_test.go:188: steady-step n=200 ops/s=5656.0 p50=171 p95=193 p99=310 us metadata=24857
+    bench_test.go:188: api-in-process n=3000 ops/s=25249.9 p50=38 p95=43 p99=71 us metadata=24857
+--- PASS: TestProfile (0.41s)
 === RUN   TestProfile
-    bench_test.go:188: noop-sync n=200 ops/s=5577.0 p50=174 p95=198 p99=384 us metadata=24854
-    bench_test.go:188: steady-step n=200 ops/s=6232.8 p50=157 p95=167 p99=300 us metadata=24854
-    bench_test.go:188: api-in-process n=3000 ops/s=25372.7 p50=38 p95=43 p99=63 us metadata=24854
---- PASS: TestProfile (0.35s)
+    bench_test.go:188: noop-sync n=200 ops/s=4597.8 p50=207 p95=277 p99=348 us metadata=24855
+    bench_test.go:188: steady-step n=200 ops/s=5872.0 p50=164 p95=179 p99=307 us metadata=24855
+    bench_test.go:188: api-in-process n=3000 ops/s=25465.2 p50=37 p95=42 p99=66 us metadata=24855
+--- PASS: TestProfile (0.37s)
 === RUN   TestProfile
-    bench_test.go:188: noop-sync n=200 ops/s=4561.0 p50=204 p95=274 p99=352 us metadata=24855
-    bench_test.go:188: steady-step n=200 ops/s=5878.5 p50=166 p95=180 p99=300 us metadata=24855
-    bench_test.go:188: api-in-process n=3000 ops/s=25519.8 p50=38 p95=42 p99=77 us metadata=24855
+    bench_test.go:188: noop-sync n=200 ops/s=4577.9 p50=209 p95=278 p99=338 us metadata=24855
+    bench_test.go:188: steady-step n=200 ops/s=5821.6 p50=170 p95=185 p99=288 us metadata=24855
+    bench_test.go:188: api-in-process n=3000 ops/s=25445.5 p50=37 p95=43 p99=69 us metadata=24855
 --- PASS: TestProfile (0.37s)
 PASS
-ok  	github.com/ikrrispatel/local-cloud-workload-platform	1.209s
+ok  	github.com/ikrrispatel/local-cloud-workload-platform	1.323s

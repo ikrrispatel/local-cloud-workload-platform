@@ -16,8 +16,8 @@
 | M12 | Interactive console and accessibility | yes | M11 | ui | node --check ui/app.js && test -s reports/console-390.png && test -s reports/console-1360.png && go test ./... | `5f481ca0d0332b0111cecf69f05ed54a8d2c9d28` | verified |  |
 | M13 | Fault and deployment experiments | yes | M12 | integration_test.go | test "$(grep -c orphan_count=0 reports/docker.txt)" = 2 && grep -q "^PASS" reports/docker.txt | `03a44c3db0fad52bb2e60fa03524c042a88a8715` | verified |  |
 | M14 | Scheduling experiments and profiling | yes | M13 | bench_test.go | python3 scripts/summary.py > /dev/null && go test ./... | `9e48a65f6929cd6bcf781a2e262ebf8bc53d563e` | verified |  |
-| M15 | CI and security controls | yes | M14 | .github | make test && test -s reports/security.md |  | validated |  |
-| M16 | Independent review and remediation | yes | M15 | reports/review.md | fresh review and regression tests |  | planned |  |
+| M15 | CI and security controls | yes | M14 | .github | make test && test -s reports/security.md | `04dc29ca75caba1d488334c170325eee290af7e1` | verified |  |
+| M16 | Independent review and remediation | yes | M15 | reports/review.md | go test -race ./... && grep -q "orphan_count=0" reports/docker.txt && test -s reports/docker-390.png |  | validated |  |
 | M17 | Technical documentation and evidence | yes | M16 | docs | reproduction interview and links |  | planned |  |
 | M18 | Release candidate | yes | M17 | reports/readiness.md | clean history tests scans and manifest |  | planned |  |
 
