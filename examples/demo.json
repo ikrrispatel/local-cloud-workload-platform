@@ -1,0 +1,12 @@
+{
+  "Version": "v1",
+  "Name": "atlas",
+  "Command": "serve",
+  "Args": "blue",
+  "Region": "west",
+  "Port": 8080,
+  "Request": {"CPU": 100, "Memory": 32},
+  "Limit": {"CPU": 250, "Memory": 64},
+  "Replicas": 2,
+  "Spread": true
+}

@@ -11,8 +11,8 @@
 | M07 | Reconciliation and backoff | yes | M06 | controller.go | go test -run "TestRecover|TestTimeout" | `c582928f09221495e23e18bc5026d423c7bcff13` | verified | validated |  |
 | M08 | Rollout and rollback | yes | M07 | deploy.go | go test -run "TestRoll|TestSpread|TestRecover" | `b3c5e66bdca3d7b729c61f6e5d06dd13ec0469cf` | verified |  | validated |  |
 | M09 | Discovery and routing | yes | M08 | route.go | go test -run TestRoute | `f95cd5e7f006a4185a8922d260ab9204a768b592` | verified |  |
-| M10 | Authenticated API and metrics | yes | M09 | api.go | go test -run "TestAPI|TestSpec" |  | validated |  |
-| M11 | Operator CLI | yes | M10 | main.go | TestCLI commands and initialization |  | planned |  |
+| M10 | Authenticated API and metrics | yes | M09 | api.go | go test -run "TestAPI|TestSpec" | `596b8345fd23523d07bdb7f9dd595b60a2fc34b0` | verified | validated |  |
+| M11 | Operator CLI | yes | M10 | main.go | go test -run "TestCLI|TestAPI" && go build -o ../../.tooling/p019/keelsprig . |  | validated |  |
 | M12 | Interactive console and accessibility | yes | M11 | ui | Playwright desktop and mobile workflows |  | planned |  |
 | M13 | Fault and deployment experiments | yes | M12 | integration_test.go | real replacement requests and restart |  | planned |  |
 | M14 | Scheduling experiments and profiling | yes | M13 | bench_test.go | paired traces zero capacity breaches and latency |  | planned |  |

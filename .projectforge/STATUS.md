@@ -69,3 +69,8 @@ Local candidate on main. Independent review and human release decision pending. 
 - M10 -> in_progress; evidence=none; commit=pending
 - M10 -> implemented; evidence=none; commit=pending
 - M10 -> validated; evidence=go test -run "TestAPI|TestSpec"; commit=pending
+- M10 -> committed; evidence=none; commit=596b8345fd23523d07bdb7f9dd595b60a2fc34b0
+- M10 -> verified; evidence=go test -run "TestAPI|TestSpec"; commit=596b8345fd23523d07bdb7f9dd595b60a2fc34b0
+- M11 -> in_progress; evidence=none; commit=pending
+- M11 -> implemented; evidence=none; commit=pending
+- M11 -> validated; evidence=go test -run "TestCLI|TestAPI" && go build -o ../../.tooling/p019/keelsprig .; commit=pending

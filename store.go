@@ -166,7 +166,7 @@ var quota = errors.New("project quota exceeded")
 type Change struct {
 	Action, Name string
 	Generation   int
-	Count        *int
+	Count        *int `json:"Count,omitempty"`
 	Spec         Spec
 }
 
