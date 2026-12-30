@@ -1,7 +1,26 @@
-# Project status
+# KeelSprig
 
-- Phase: initialized
-- Current objective: define requirements and acceptance criteria
-- Last validation: repository initialization
-- Open blockers: none recorded
-- Next action: run the ProjectForge project prompt
+Local candidate on main. Independent review and human release decision pending. Proceed through ledger in order. Superpowers test-first and ECC verification loop applied locally. No plugins or hooks installed.
+
+## Milestone checkpoints
+- M01 -> planned; evidence=none; commit=pending
+- M02 -> planned; evidence=none; commit=pending
+- M03 -> planned; evidence=none; commit=pending
+- M04 -> planned; evidence=none; commit=pending
+- M05 -> planned; evidence=none; commit=pending
+- M06 -> planned; evidence=none; commit=pending
+- M07 -> planned; evidence=none; commit=pending
+- M08 -> planned; evidence=none; commit=pending
+- M09 -> planned; evidence=none; commit=pending
+- M10 -> planned; evidence=none; commit=pending
+- M11 -> planned; evidence=none; commit=pending
+- M12 -> planned; evidence=none; commit=pending
+- M13 -> planned; evidence=none; commit=pending
+- M14 -> planned; evidence=none; commit=pending
+- M15 -> planned; evidence=none; commit=pending
+- M16 -> planned; evidence=none; commit=pending
+- M17 -> planned; evidence=none; commit=pending
+- M18 -> planned; evidence=none; commit=pending
+- M01 -> in_progress; evidence=none; commit=pending
+- M01 -> implemented; evidence=none; commit=pending
+- M01 -> validated; evidence=test "$(grep -c github.com references/REFERENCE_ANALYSIS.md)" = 15 && go mod verify && test -s webtest/package-lock.json; commit=pending

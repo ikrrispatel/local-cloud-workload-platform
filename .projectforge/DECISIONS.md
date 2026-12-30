@@ -1,3 +1,3 @@
-# Engineering decisions
+# Decisions
 
-Record durable architectural decisions, alternatives considered, and evidence here.
+Go standard library. Serialize mutations in a single leased process. Persist bounded snapshots via file sync and rename, avoiding SQL dependencies for 16 workloads. Persist operation intent before Docker, replay by deterministic name, fence deletes by immutable ID and owner. Measure snapshot cost. Reserve limits, retaining requests for reporting. Pin a local scratch image by full ID with a closed executable interface. Reject secrets and arbitrary workload paths. Docker handles isolation. Use a dedicated loopback HTTP endpoint per replica. One surge, zero voluntary unavailability during healthy rolling updates.

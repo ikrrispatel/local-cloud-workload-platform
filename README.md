@@ -1,5 +1,3 @@
-# local-cloud-workload-platform
+# KeelSprig
 
-Project documentation goes here.
-
-This repository is managed from ProjectForge and has its own Git history.
+A local Go control plane for constrained Docker services and repeatable placement experiments. See the [design comparison](references/REFERENCE_ANALYSIS.md).

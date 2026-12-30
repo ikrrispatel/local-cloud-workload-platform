@@ -1,9 +1,11 @@
 {
-  "stage": "mvp",
-  "domain": "classify-before-implementation",
-  "complexity": "focused",
+  "stage": "portfolio",
+  "domain": "distributed systems",
+  "complexity": "advanced",
   "acceptance_criteria": [],
   "evidence": {},
   "critical_findings": [],
-  "publication_approval": {"status": "pending"}
+  "publication_approval": {
+    "status": "pending"
+  }
 }

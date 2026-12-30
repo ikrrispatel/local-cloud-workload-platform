@@ -1,52 +1,24 @@
-# Engineering milestone plan
-
-Complete this plan after scope classification and before implementation. The
-runtime lifecycle is `planned` -> `in_progress` -> `implemented` -> `validated`
--> `committed` -> `verified`. Select only milestones justified by this
-project's actual scope; do not create work to fill a contribution target.
+# KeelSprig acceptance ledger
 
 | ID | Milestone | Applicable | Dependencies | Applicability rationale | Validation command/evidence | Commit | Status | Commit rationale |
 |---|---|---|---|---|---|---|---|---|
-| M01 | Architecture and specification | yes | | | | | planned | |
-| M02 | Core data structures | no | M01 | | | | not_applicable | |
-| M03 | Domain models and invariants | no | M01 | | | | not_applicable | |
-| M04 | Algorithms and analytical methods | no | M02,M03 | | | | not_applicable | |
-| M05 | Core implementation | yes | M01 | | | | planned | |
-| M06 | Persistence and migrations | no | M01 | | | | not_applicable | |
-| M07 | API contracts and schemas | no | M01 | | | | not_applicable | |
-| M08 | External integrations | no | M01 | | | | not_applicable | |
-| M09 | Error handling and observability | yes | M05 | | | | planned | |
-| M10 | Security controls and threat remediation | yes | M05 | | | | planned | |
-| M11 | Unit testing | yes | M05 | | | | planned | |
-| M12 | Integration testing | no | M05 | | | | not_applicable | |
-| M13 | Property-based testing | no | M05 | | | | not_applicable | |
-| M14 | Failure recovery and idempotency | no | M05 | | | | not_applicable | |
-| M15 | Performance optimization | no | M05 | | | | not_applicable | |
-| M16 | Reproducible benchmarking | no | M05 | | | | not_applicable | |
-| M17 | Frontend functionality | no | M05 | | | | not_applicable | |
-| M18 | Accessibility and browser validation | no | M17 | | | | not_applicable | |
-| M19 | Documentation and architecture guide | yes | M01,M05 | | | | planned | |
-| M20 | CI/CD and release automation | yes | M05,M10,M11 | | | | planned | |
-| M21 | Independent review remediation | yes | M05,M10,M11,M20 | | | | planned | |
-| M22 | Release preparation and publication evidence | yes | M21 | | | | planned | |
+| M01 | Architecture references and dependencies | yes |  | references | test "$(grep -c github.com references/REFERENCE_ANALYSIS.md)" = 15 && go mod verify && test -s webtest/package-lock.json |  | validated |  |
+| M02 | Strict workload contract | yes | M01 | spec.go | TestSpec rejects unsafe fields and quantities |  | planned |  |
+| M03 | Placement and resource inventory | yes | M02 | schedule.go | TestPlace differential capacity oracle |  | planned |  |
+| M04 | Durable admission and history | yes | M03 | store.go | TestStore CAS quota restart torn write |  | planned |  |
+| M05 | Runtime abstraction and simulation | yes | M04 | runtime.go | TestSim ownership and lifecycle |  | planned |  |
+| M06 | Docker and constrained image | yes | M05 | docker.go | TestDocker real cgroups labels and cleanup |  | planned |  |
+| M07 | Reconciliation and backoff | yes | M06 | controller.go | TestRecover interrupted calls and retry ceiling |  | planned |  |
+| M08 | Rollout and rollback | yes | M07 | deploy.go | TestRoll health gating and scale |  | planned |  |
+| M09 | Discovery and routing | yes | M08 | route.go | TestRoute live rotation removal |  | planned |  |
+| M10 | Authenticated API and metrics | yes | M09 | api.go | TestAPI bounds ownership and events |  | planned |  |
+| M11 | Operator CLI | yes | M10 | main.go | TestCLI commands and initialization |  | planned |  |
+| M12 | Interactive console and accessibility | yes | M11 | ui | Playwright desktop and mobile workflows |  | planned |  |
+| M13 | Fault and deployment experiments | yes | M12 | integration_test.go | real replacement requests and restart |  | planned |  |
+| M14 | Scheduling experiments and profiling | yes | M13 | bench_test.go | paired traces zero capacity breaches and latency |  | planned |  |
+| M15 | CI and security controls | yes | M14 | .github | race vet scanners dependency and threat review |  | planned |  |
+| M16 | Independent review and remediation | yes | M15 | reports/review.md | fresh review and regression tests |  | planned |  |
+| M17 | Technical documentation and evidence | yes | M16 | docs | reproduction interview and links |  | planned |  |
+| M18 | Release candidate | yes | M17 | reports/readiness.md | clean history tests scans and manifest |  | planned |  |
 
-## Commit contract
-
-Use `scripts/milestone_checkpoint.py` for each lifecycle transition. It writes
-`.projectforge/MILESTONE_EVENTS.jsonl`, updates this ledger, and records a
-status handoff. The command never creates a Git commit: commit the validated
-implementation, then record `committed` with the actual hash immediately.
-
-Each verified row must name one coherent non-empty commit and link to focused
-validation evidence. A commit may cover multiple rows only when the changes are
-technically inseparable and independently explainable; record `shared: ...` or
-`inseparable: ...` in the final column and provide implementation paths during
-the `implemented` checkpoint. Never split trivial edits, create empty commits,
-backdate work, or commit a milestone whose required validation is absent.
-
-## Session handoff
-
-Update `.projectforge/STATUS.md` after each committed milestone with the phase,
-validation result, commit, remaining blockers, and next milestone. Update
-`.projectforge/DECISIONS.md` when the milestone changes architecture, scope,
-dependencies, or risk.
+All template categories integrated above. Unit tests accompany each change, properties belong to M03 and M14, migrations beyond the initial format and public release execution are outside this preapproval candidate.
