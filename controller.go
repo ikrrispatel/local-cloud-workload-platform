@@ -43,7 +43,7 @@ func (s *State) reserve(a *App) {
 // The preceding committed phase is the durable intent. Lost replies are resolved by inspection.
 func (c *Controller) observe(ctx context.Context, s *State, a *App, r *Replica) (bool, error) {
 	x, e := c.rt.Inspect(ctx, r)
-	if errors.Is(e, missing) {
+	if errors.Is(e, errMissing) {
 		if r.Phase == "Stopping" {
 			return true, nil
 		}
@@ -60,7 +60,7 @@ func (c *Controller) observe(ctx context.Context, s *State, a *App, r *Replica) 
 		}
 		if e = c.rt.Create(ctx, r); e != nil {
 			x, e = c.rt.Inspect(ctx, r)
-			if errors.Is(e, missing) {
+			if errors.Is(e, errMissing) {
 				a.fail(s, "create rejected")
 				return true, nil
 			}
@@ -84,7 +84,7 @@ func (c *Controller) observe(ctx context.Context, s *State, a *App, r *Replica) 
 			}
 		}
 		e = c.rt.Remove(ctx, r)
-		return e == nil || errors.Is(e, missing), e
+		return e == nil || errors.Is(e, errMissing), e
 	}
 	switch {
 	case x.Drift || x.Status == "exited" || x.Status == "dead":

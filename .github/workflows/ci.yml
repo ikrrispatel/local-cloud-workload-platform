@@ -1,0 +1,27 @@
+name: control-plane
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+      - uses: actions/setup-go@41e2045f44d1441a8cb244d4c0502659aa3d7960
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: make test
+      - run: go test -race ./...
+      - run: |
+          go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+          cd webtest
+          npm ci --ignore-scripts
+          npm audit
+          npx playwright install --with-deps chromium
+      - run: scripts/browser.sh
+      - name: Exercise the disposable Docker runtime
+        run: |
+          image=$(scripts/image.sh)
+          KS_IMAGE="$image" KS_SOCKET=/var/run/docker.sock go test -v -count=1 -run 'TestRealTrial|TestDocker' .

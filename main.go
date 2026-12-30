@@ -56,7 +56,7 @@ func run(args []string) error {
 	var spec Spec
 	if cmd == "validate" || cmd == "deploy" {
 		if len(args) < 2 {
-			return invalid
+			return errInvalid
 		}
 		b, e := os.ReadFile(args[1])
 		if e != nil {
@@ -81,7 +81,7 @@ func run(args []string) error {
 	}
 	token := string(raw)
 	if !runtimeID.MatchString(token) {
-		return invalid
+		return errInvalid
 	}
 	method, endpoint := "GET", "v1"
 	var body io.Reader
@@ -93,7 +93,7 @@ func run(args []string) error {
 		endpoint = cmd
 	case "logs", "request":
 		if len(args) != 2 || !identity.MatchString(args[1]) {
-			return invalid
+			return errInvalid
 		}
 		if cmd == "request" {
 			cmd = "service"
@@ -101,11 +101,11 @@ func run(args []string) error {
 		endpoint = cmd + "/" + args[1]
 	case "deploy", "scale", "rollback", "delete":
 		if len(args) != 3 && cmd != "scale" || cmd == "scale" && len(args) != 4 {
-			return invalid
+			return errInvalid
 		}
 		g, e := strconv.Atoi(args[2])
 		if e != nil {
-			return invalid
+			return errInvalid
 		}
 		change := Change{Action: cmd, Generation: g, Name: args[1]}
 		if cmd == "deploy" {
@@ -113,12 +113,12 @@ func run(args []string) error {
 			change.Name = ""
 			change.Spec = spec
 		} else if !identity.MatchString(args[1]) {
-			return invalid
+			return errInvalid
 		}
 		if cmd == "scale" {
 			v, e := strconv.Atoi(args[3])
 			if e != nil {
-				return invalid
+				return errInvalid
 			}
 			change.Count = &v
 		}
@@ -126,7 +126,7 @@ func run(args []string) error {
 		b, _ := json.Marshal(change)
 		body = bytes.NewReader(b)
 	default:
-		return invalid
+		return errInvalid
 	}
 	req, e := http.NewRequest(method, "http://"+address+"/"+endpoint, body)
 	if e != nil {

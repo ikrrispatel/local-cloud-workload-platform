@@ -7,8 +7,8 @@ import (
 	"sync"
 )
 
-var missing = errors.New("missing")
-var foreign = errors.New("identity mismatch")
+var errMissing = errors.New("missing")
+var errForeign = errors.New("identity mismatch")
 
 type Observation struct {
 	ID, Status     string
@@ -39,7 +39,7 @@ func (s *Sim) Create(_ context.Context, r *Replica) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if _, ok := s.objects[r.Name]; ok {
-		return conflict
+		return errConflict
 	}
 	s.serial++
 	s.objects[r.Name] = Observation{ID: fmt.Sprintf("sim-%d", s.serial), Status: "created"}
@@ -53,10 +53,10 @@ func (s *Sim) Inspect(_ context.Context, r *Replica) (Observation, error) {
 		return x, s.Fault
 	}
 	if !ok {
-		return x, missing
+		return x, errMissing
 	}
 	if r.ID != "" && x.ID != r.ID {
-		return x, foreign
+		return x, errForeign
 	}
 	return x, nil
 }
@@ -65,7 +65,7 @@ func (s *Sim) set(r *Replica, status string) error {
 	defer s.mu.Unlock()
 	x, ok := s.objects[r.Name]
 	if !ok || x.ID != r.ID {
-		return foreign
+		return errForeign
 	}
 	if status == "" {
 		delete(s.objects, r.Name)

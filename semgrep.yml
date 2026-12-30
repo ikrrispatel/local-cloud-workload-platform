@@ -1,0 +1,18 @@
+rules:
+  - id: no-command-spawning
+    languages: [go]
+    severity: ERROR
+    message: Keep the Engine interface independent of shell and host execution.
+    pattern-either:
+      - pattern: exec.Command(...)
+      - pattern: exec.CommandContext(...)
+  - id: no-html-injection
+    languages: [javascript]
+    severity: ERROR
+    message: Render observations using textContent.
+    pattern: $E.innerHTML = $X
+  - id: no-privileged-create
+    languages: [go]
+    severity: ERROR
+    message: Privileged mode is forbidden
+    pattern: 'object{..., "Privileged": true, ...}'

@@ -12,7 +12,7 @@ import (
 
 const simID = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
 
-var invalid = errors.New("invalid v1 input")
+var errInvalid = errors.New("invalid v1 input")
 var identity = regexp.MustCompile("^[a-z][a-z0-9-]{0,23}$")
 var digest = regexp.MustCompile("^sha256:[0-9a-f]{64}$")
 
@@ -42,7 +42,7 @@ func (s *Spec) validate(image string) error {
 		s.Health = "http"
 	}
 	if s.Version != "v1" || !identity.MatchString(s.Name) || !digest.MatchString(s.Image) || s.Image != image || s.Command != "serve" && s.Command != "worker" || !identity.MatchString(s.Args) || s.Region != "" && s.Region != "west" && s.Region != "east" || s.Port != 8080 || s.Replicas < 0 || s.Replicas > 8 || s.Worker < 0 || s.Worker > 4 || s.Strategy != "rolling" && s.Strategy != "recreate" || s.Restart != "always" && s.Restart != "never" || s.Health != "http" && s.Health != "fail" || !(Resources{10, 16}).Fits(s.Request) || !s.Request.Fits(s.Limit) || !s.Limit.Fits(Resources{1000, 512}) || s.Limit.Memory < 32 {
-		return invalid
+		return errInvalid
 	}
 	return nil
 }
@@ -50,7 +50,7 @@ func (s *Spec) validate(image string) error {
 // Walk the closed object schema first. encoding/json alone folds case and accepts duplicate keys.
 func strict(b []byte, out any) error {
 	if len(b) > 8192 || !utf8.Valid(b) {
-		return invalid
+		return errInvalid
 	}
 	d := json.NewDecoder(bytes.NewReader(b))
 	var visit func(reflect.Type) bool
@@ -86,10 +86,10 @@ func strict(b []byte, out any) error {
 		return e == nil && end == json.Delim('}')
 	}
 	if !visit(reflect.TypeOf(out).Elem()) {
-		return invalid
+		return errInvalid
 	}
 	if _, e := d.Token(); e != io.EOF || json.Unmarshal(b, out) != nil {
-		return invalid
+		return errInvalid
 	}
 	return nil
 }

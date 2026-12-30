@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
+
 	"sync"
 	"testing"
 	"time"
@@ -118,7 +118,7 @@ func TestRealTrial(t *testing.T) {
 					t.Fatal(e)
 				}
 			}, func(a *App) bool { return ready(a) && a.Failures > 0 })
-			if _, e := d.Inspect(ctx, old); !errors.Is(e, missing) {
+			if _, e := d.Inspect(ctx, old); !errors.Is(e, errMissing) {
 				t.Fatal("orphan")
 			}
 			spec.Strategy = "recreate"
@@ -146,7 +146,7 @@ func TestRealTrial(t *testing.T) {
 			if e := d.call(ctx, "GET", "containers/json?all=1&filters="+d.filter(), nil, &list); e != nil || len(list) != 0 {
 				t.Fatal("leaked replica", e)
 			}
-			t.Log(fmt.Sprintf("engine_calls=%d mean_us=%d orphan_count=%d", d.Calls.Load(), d.Micros.Load()/d.Calls.Load(), len(list)))
+			t.Logf("engine_calls=%d mean_us=%d orphan_count=%d", d.Calls.Load(), d.Micros.Load()/d.Calls.Load(), len(list))
 		})
 	}
 }

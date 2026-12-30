@@ -91,3 +91,8 @@ M12 UI verification. scripts/browser.sh passed using Chromium at 1360 and 390 px
 - M14 -> in_progress; evidence=none; commit=pending
 - M14 -> implemented; evidence=none; commit=pending
 - M14 -> validated; evidence=python3 scripts/summary.py > /dev/null && go test ./...; commit=pending
+- M14 -> committed; evidence=none; commit=9e48a65f6929cd6bcf781a2e262ebf8bc53d563e
+- M14 -> verified; evidence=python3 scripts/summary.py > /dev/null && go test ./...; commit=9e48a65f6929cd6bcf781a2e262ebf8bc53d563e
+- M15 -> in_progress; evidence=none; commit=pending
+- M15 -> implemented; evidence=none; commit=pending
+- M15 -> validated; evidence=make test && test -s reports/security.md; commit=pending

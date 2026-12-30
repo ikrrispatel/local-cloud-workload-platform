@@ -80,7 +80,7 @@ func (db *Store) load() *State { return db.current.Load() }
 func (db *Store) close()       { db.lease.Close() }
 func openStore(dir, image string) (*Store, error) {
 	if !digest.MatchString(image) {
-		return nil, invalid
+		return nil, errInvalid
 	}
 	if e := os.MkdirAll(dir, 0700); e != nil {
 		return nil, e
@@ -103,7 +103,7 @@ func openStore(dir, image string) (*Store, error) {
 		e = db.save(s)
 	} else if e == nil {
 		if json.Unmarshal(b, s) != nil || s.Format != 1 || s.Image != image || s.Apps == nil || len(s.Owner) != 32 {
-			e = invalid
+			e = errInvalid
 		}
 		db.current.Store(s)
 	}
@@ -168,8 +168,8 @@ func (db *Store) edit(fn func(*State) error) error {
 	return db.save(s)
 }
 
-var conflict = errors.New("stale generation or deleting")
-var quota = errors.New("project quota exceeded")
+var errConflict = errors.New("stale generation or deleting")
+var errQuota = errors.New("project quota exceeded")
 
 type Change struct {
 	Action, Name string
@@ -183,28 +183,28 @@ func (db *Store) change(c Change) error {
 		name := c.Name
 		if c.Action == "apply" {
 			if name != "" || c.Count != nil {
-				return invalid
+				return errInvalid
 			}
 			name = c.Spec.Name
 		} else if c.Spec != (Spec{}) || c.Action != "scale" && c.Count != nil {
-			return invalid
+			return errInvalid
 		}
 		if !identity.MatchString(name) {
-			return invalid
+			return errInvalid
 		}
 		a := s.Apps[name]
 		if a == nil {
 			if c.Generation != 0 || c.Action != "apply" {
-				return conflict
+				return errConflict
 			}
 			if len(s.Apps) >= 16 {
-				return quota
+				return errQuota
 			}
 			a = &App{}
 			s.Apps[name] = a
 		}
 		if a.Generation != c.Generation || a.Deleting {
-			return conflict
+			return errConflict
 		}
 		old := a.Spec
 		next := old
@@ -213,19 +213,19 @@ func (db *Store) change(c Change) error {
 			next = c.Spec
 		case "scale":
 			if c.Count == nil {
-				return invalid
+				return errInvalid
 			}
 			next.Replicas = *c.Count
 		case "rollback":
 			if len(a.History) == 0 {
-				return conflict
+				return errConflict
 			}
 			next = a.History[len(a.History)-1].Spec
 		case "delete":
 			a.Deleting = true
 			next.Replicas = 0
 		default:
-			return invalid
+			return errInvalid
 		}
 		if e := next.validate(s.Image); e != nil {
 			return e
@@ -258,7 +258,7 @@ func (db *Store) change(c Change) error {
 			}
 		}
 		if count > 24 || !total.Fits(Resources{3500, 1792}) {
-			return quota
+			return errQuota
 		}
 		s.event(a, c.Action)
 		return nil

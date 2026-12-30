@@ -55,7 +55,7 @@ func (d *Docker) request(ctx context.Context, method, path string, in any) (*htt
 	if resp.StatusCode >= 300 {
 		resp.Body.Close()
 		if resp.StatusCode == 404 {
-			return nil, missing
+			return nil, errMissing
 		}
 		return nil, fmt.Errorf("engine HTTP %d", resp.StatusCode)
 	}
@@ -87,7 +87,7 @@ func (d *Docker) net(ctx context.Context) (networkInfo, error) {
 	var n networkInfo
 	e := d.call(ctx, "GET", "networks/"+d.network, nil, &n)
 	if e == nil && (n.Labels[ownerKey] != d.owner || !runtimeID.MatchString(n.ID)) {
-		e = foreign
+		e = errForeign
 	}
 	return n, e
 }
@@ -103,17 +103,17 @@ func (d *Docker) Verify(ctx context.Context) error {
 		return e
 	}
 	if im.ID != d.image || im.Config.Labels["io.keelsprig.fixture"] != "v1" || len(im.Config.Volumes) > 0 {
-		return foreign
+		return errForeign
 	}
 	_, e := d.net(ctx)
-	if errors.Is(e, missing) {
+	if errors.Is(e, errMissing) {
 		e = d.call(ctx, "POST", "networks/create", object{"Name": d.network, "Driver": "bridge", "Labels": object{ownerKey: d.owner}, "Options": object{"com.docker.network.bridge.enable_icc": "false"}}, nil)
 	}
 	return e
 }
 func (d *Docker) Create(ctx context.Context, r *Replica) error {
 	if r.Spec.Image != d.image || r.Spec.validate(d.image) != nil || !strings.HasPrefix(r.Name, d.network+"-") {
-		return invalid
+		return errInvalid
 	}
 	n, e := d.net(ctx)
 	if e != nil {
@@ -145,7 +145,7 @@ func (d *Docker) inspect(ctx context.Context, r *Replica) (inspection, error) {
 	var x inspection
 	e := d.call(ctx, "GET", "containers/"+url.PathEscape(r.Name)+"/json", nil, &x)
 	if e == nil && (!runtimeID.MatchString(x.ID) || r.ID != "" && x.ID != r.ID || x.Name != "/"+r.Name || x.Config.Labels[ownerKey] != d.owner || x.Config.Labels["io.keelsprig.replica"] != r.Name || x.Image != d.image) {
-		e = foreign
+		e = errForeign
 	}
 	return x, e
 }
@@ -154,7 +154,7 @@ var localHTTP = &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 4, 
 
 func fetch(ctx context.Context, port int, path string) ([]byte, error) {
 	if port < 1024 || port > 65535 {
-		return nil, invalid
+		return nil, errInvalid
 	}
 	req, e := http.NewRequestWithContext(ctx, "GET", fmt.Sprintf("http://127.0.0.1:%d%s", port, path), nil)
 	if e != nil {
@@ -166,7 +166,7 @@ func fetch(ctx context.Context, port int, path string) ([]byte, error) {
 	}
 	defer res.Body.Close()
 	if res.StatusCode != 200 {
-		return nil, invalid
+		return nil, errInvalid
 	}
 	return io.ReadAll(io.LimitReader(res.Body, 4096))
 }
@@ -209,7 +209,7 @@ func (d *Docker) Inspect(ctx context.Context, r *Replica) (Observation, error) {
 }
 func (d *Docker) owned(ctx context.Context, r *Replica, method, op string) error {
 	if r.ID == "" {
-		return foreign
+		return errForeign
 	}
 	x, e := d.inspect(ctx, r)
 	if e != nil {
@@ -278,7 +278,7 @@ func (d *Docker) cleanup(ctx context.Context) error {
 		}
 	}
 	n, e := d.net(ctx)
-	if errors.Is(e, missing) {
+	if errors.Is(e, errMissing) {
 		return nil
 	}
 	if e != nil {

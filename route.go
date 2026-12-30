@@ -15,7 +15,7 @@ type Router struct {
 func (rt *Router) route(ctx context.Context, name string) ([]byte, error) {
 	a := rt.c.db.load().Apps[name]
 	if a == nil || a.Deleting || a.Spec.Command != "serve" {
-		return nil, missing
+		return nil, errMissing
 	}
 	var endpoints []*Replica
 	for _, r := range a.Replicas {
@@ -39,5 +39,5 @@ func (rt *Router) route(ctx context.Context, name string) ([]byte, error) {
 			return b, nil
 		}
 	}
-	return nil, missing
+	return nil, errMissing
 }

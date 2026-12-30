@@ -69,13 +69,13 @@ func TestDocker(t *testing.T) {
 	}
 	other := *r
 	other.ID = "foreign"
-	if !errors.Is(d.Remove(ctx, &other), foreign) {
+	if !errors.Is(d.Remove(ctx, &other), errForeign) {
 		t.Fatal("ownership")
 	}
 	if d.Stop(ctx, r) != nil || d.Remove(ctx, r) != nil {
 		t.Fatal("remove")
 	}
-	if _, e = d.Inspect(ctx, r); !errors.Is(e, missing) {
+	if _, e = d.Inspect(ctx, r); !errors.Is(e, errMissing) {
 		t.Fatal(e)
 	}
 }

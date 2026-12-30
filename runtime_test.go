@@ -25,7 +25,7 @@ func TestSim(t *testing.T) {
 	if s.Start(ctx, r) != nil || s.Stop(ctx, r) != nil || s.Remove(ctx, r) != nil {
 		t.Fatal("lifecycle")
 	}
-	if _, e := s.Inspect(ctx, r); !errors.Is(e, missing) {
+	if _, e := s.Inspect(ctx, r); !errors.Is(e, errMissing) {
 		t.Fatal(e)
 	}
 }

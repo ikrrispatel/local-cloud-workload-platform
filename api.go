@@ -61,11 +61,11 @@ func api(c *Controller, token string, wake chan<- struct{}) http.Handler {
 			}
 			if e = c.db.change(change); e != nil {
 				switch {
-				case errors.Is(e, conflict):
+				case errors.Is(e, errConflict):
 					fail(409)
-				case errors.Is(e, quota):
+				case errors.Is(e, errQuota):
 					fail(422)
-				case errors.Is(e, invalid):
+				case errors.Is(e, errInvalid):
 					fail(400)
 				default:
 					fail(503)
