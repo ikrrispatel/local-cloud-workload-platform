@@ -49,3 +49,8 @@ Local candidate on main. Independent review and human release decision pending. 
 - M06 -> in_progress; evidence=none; commit=pending
 - M06 -> implemented; evidence=none; commit=pending
 - M06 -> validated; evidence=go test -count=1 -v -run TestDocker; commit=pending
+- M06 -> committed; evidence=none; commit=431fda0e6ed77f5a1d3bb1233559ad0e17be7d73
+- M06 -> verified; evidence=go test -count=1 -v -run TestDocker; commit=431fda0e6ed77f5a1d3bb1233559ad0e17be7d73
+- M07 -> in_progress; evidence=none; commit=pending
+- M07 -> implemented; evidence=none; commit=pending
+- M07 -> validated; evidence=go test -run "TestRecover|TestTimeout"; commit=pending
