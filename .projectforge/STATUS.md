@@ -39,3 +39,8 @@ Local candidate on main. Independent review and human release decision pending. 
 - M04 -> in_progress; evidence=none; commit=pending
 - M04 -> implemented; evidence=none; commit=pending
 - M04 -> validated; evidence=go test -run TestStore; commit=pending
+- M04 -> committed; evidence=none; commit=0c4cd6af656340653ad9ce8444e98e2f85f4551d
+- M04 -> verified; evidence=go test -run TestStore; commit=0c4cd6af656340653ad9ce8444e98e2f85f4551d
+- M05 -> in_progress; evidence=none; commit=pending
+- M05 -> implemented; evidence=none; commit=pending
+- M05 -> validated; evidence=go test -run TestSim; commit=pending
