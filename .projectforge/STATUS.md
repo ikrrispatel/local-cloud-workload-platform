@@ -103,3 +103,8 @@ M12 UI verification. scripts/browser.sh passed using Chromium at 1360 and 390 px
 M16 review closure. Replayed six initial failures. Docker trials plus separate race and coverage run passed, 26 top-level tests and 78.0% control-plane statements. Both browser modes passed at 1360 and 390 with real API mutations. Metrics and security evidence under reports. Remaining gate is owner review of implementation and actual results after local candidate validation.
 - M16 -> implemented; evidence=none; commit=pending
 - M16 -> validated; evidence=go test -race ./... && grep -q "orphan_count=0" reports/docker.txt && test -s reports/docker-390.png; commit=pending
+- M16 -> committed; evidence=none; commit=0db2ad2c8fb1cf479c09170733e5408911cd7331
+- M16 -> verified; evidence=go test -race ./... && grep -q "orphan_count=0" reports/docker.txt && test -s reports/docker-390.png; commit=0db2ad2c8fb1cf479c09170733e5408911cd7331
+- M17 -> in_progress; evidence=none; commit=pending
+- M17 -> implemented; evidence=none; commit=pending
+- M17 -> validated; evidence=test -s LICENSE && test -s docs/interview.md && go run . validate examples/demo.json && python3 scripts/summary.py > /dev/null; commit=pending
