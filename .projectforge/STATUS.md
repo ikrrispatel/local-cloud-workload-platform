@@ -24,3 +24,8 @@ Local candidate on main. Independent review and human release decision pending. 
 - M01 -> in_progress; evidence=none; commit=pending
 - M01 -> implemented; evidence=none; commit=pending
 - M01 -> validated; evidence=test "$(grep -c github.com references/REFERENCE_ANALYSIS.md)" = 15 && go mod verify && test -s webtest/package-lock.json; commit=pending
+- M01 -> committed; evidence=none; commit=ca5e8de76aeba9fcf6d153bcd267190e2977f88e
+- M01 -> verified; evidence=test "$(grep -c github.com references/REFERENCE_ANALYSIS.md)" = 15 && go mod verify && test -s webtest/package-lock.json; commit=ca5e8de76aeba9fcf6d153bcd267190e2977f88e
+- M02 -> in_progress; evidence=none; commit=pending
+- M02 -> implemented; evidence=none; commit=pending
+- M02 -> validated; evidence=go test -run TestSpec; commit=pending

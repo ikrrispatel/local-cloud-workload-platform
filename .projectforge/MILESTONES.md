@@ -2,8 +2,8 @@
 
 | ID | Milestone | Applicable | Dependencies | Applicability rationale | Validation command/evidence | Commit | Status | Commit rationale |
 |---|---|---|---|---|---|---|---|---|
-| M01 | Architecture references and dependencies | yes |  | references | test "$(grep -c github.com references/REFERENCE_ANALYSIS.md)" = 15 && go mod verify && test -s webtest/package-lock.json |  | validated |  |
-| M02 | Strict workload contract | yes | M01 | spec.go | TestSpec rejects unsafe fields and quantities |  | planned |  |
+| M01 | Architecture references and dependencies | yes |  | references | test "$(grep -c github.com references/REFERENCE_ANALYSIS.md)" = 15 && go mod verify && test -s webtest/package-lock.json | `ca5e8de76aeba9fcf6d153bcd267190e2977f88e` | verified |  |
+| M02 | Strict workload contract | yes | M01 | spec.go | go test -run TestSpec |  | validated |  |
 | M03 | Placement and resource inventory | yes | M02 | schedule.go | TestPlace differential capacity oracle |  | planned |  |
 | M04 | Durable admission and history | yes | M03 | store.go | TestStore CAS quota restart torn write |  | planned |  |
 | M05 | Runtime abstraction and simulation | yes | M04 | runtime.go | TestSim ownership and lifecycle |  | planned |  |
