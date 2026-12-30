@@ -8,8 +8,8 @@
 | M04 | Durable admission and history | yes | M03 | store.go | go test -run TestStore | `0c4cd6af656340653ad9ce8444e98e2f85f4551d` | verified |  |
 | M05 | Runtime abstraction and simulation | yes | M04 | runtime.go | go test -run TestSim | `e4f733e6c03c36ee743daa6e2eed9eb17c84f92b` | verified |  |
 | M06 | Docker and constrained image | yes | M05 | docker.go | go test -count=1 -v -run TestDocker | `431fda0e6ed77f5a1d3bb1233559ad0e17be7d73` | verified |  |
-| M07 | Reconciliation and backoff | yes | M06 | controller.go | go test -run "TestRecover|TestTimeout" |  | validated |  |
-| M08 | Rollout and rollback | yes | M07 | deploy.go | TestRoll health gating and scale |  | planned |  |
+| M07 | Reconciliation and backoff | yes | M06 | controller.go | go test -run "TestRecover|TestTimeout" | `c582928f09221495e23e18bc5026d423c7bcff13` | verified | validated |  |
+| M08 | Rollout and rollback | yes | M07 | deploy.go | go test -run "TestRoll|TestSpread|TestRecover" |  | validated |  |
 | M09 | Discovery and routing | yes | M08 | route.go | TestRoute live rotation removal |  | planned |  |
 | M10 | Authenticated API and metrics | yes | M09 | api.go | TestAPI bounds ownership and events |  | planned |  |
 | M11 | Operator CLI | yes | M10 | main.go | TestCLI commands and initialization |  | planned |  |

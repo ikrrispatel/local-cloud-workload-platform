@@ -172,8 +172,3 @@ func (c *Controller) step(ctx context.Context) error {
 		return nil
 	})
 }
-func (s *State) plan(a *App) {
-	if len(a.Replicas) < a.Spec.Replicas {
-		s.reserve(a)
-	}
-}
