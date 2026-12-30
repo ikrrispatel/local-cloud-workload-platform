@@ -2,8 +2,128 @@
   "stage": "portfolio",
   "domain": "distributed systems",
   "complexity": "advanced",
-  "acceptance_criteria": [],
-  "evidence": {},
+  "acceptance_criteria": [
+    {
+      "id": "license_review",
+      "status": "pass",
+      "description": "Root terms and dependencies reviewed",
+      "evidence": [
+        "references/LICENSE_REVIEW.md"
+      ]
+    },
+    {
+      "id": "tests",
+      "status": "pass",
+      "description": "Race and coverage including actual Docker",
+      "evidence": [
+        "reports/tests.txt"
+      ]
+    },
+    {
+      "id": "security",
+      "status": "pass",
+      "description": "Scoped checks passed after remediation",
+      "evidence": [
+        "reports/security.md"
+      ]
+    },
+    {
+      "id": "benchmarks",
+      "status": "pass",
+      "description": "Paired traces, ablations and actual fault measurements",
+      "evidence": [
+        "reports/results.md"
+      ]
+    },
+    {
+      "id": "review",
+      "status": "pass",
+      "description": "Independent security and engineering review with replay",
+      "evidence": [
+        "reports/review.md"
+      ]
+    },
+    {
+      "id": "domain_validation",
+      "status": "pass",
+      "description": "Observed startup, enforced limits, recovery, rolling and recreate on ARM64",
+      "evidence": [
+        "reports/docker.txt"
+      ]
+    }
+  ],
+  "evidence": {
+    "reference_analysis": {
+      "status": "pass",
+      "evidence": [
+        "references/REFERENCE_ANALYSIS.md"
+      ],
+      "result": "15 upstream revisions assessed"
+    },
+    "license_review": {
+      "status": "pass",
+      "evidence": [
+        "references/LICENSE_REVIEW.md"
+      ],
+      "result": "Root terms and dependencies reviewed"
+    },
+    "dependencies": {
+      "status": "pass",
+      "evidence": [
+        "reports/dependencies.md"
+      ],
+      "result": "Go standard library, locked browser tooling and local image"
+    },
+    "tests": {
+      "status": "pass",
+      "evidence": [
+        "reports/tests.txt"
+      ],
+      "result": "Race and coverage including actual Docker"
+    },
+    "security": {
+      "status": "pass",
+      "evidence": [
+        "reports/security.md"
+      ],
+      "result": "Scoped checks passed after remediation"
+    },
+    "benchmarks": {
+      "status": "pass",
+      "evidence": [
+        "reports/results.md"
+      ],
+      "result": "Paired traces, ablations and actual fault measurements"
+    },
+    "review": {
+      "status": "pass",
+      "evidence": [
+        "reports/review.md"
+      ],
+      "result": "Independent security and engineering review with replay"
+    },
+    "documentation": {
+      "status": "pass",
+      "evidence": [
+        "README.md"
+      ],
+      "result": "CLI, API, deployment, operations and interview lab"
+    },
+    "ci": {
+      "status": "pass",
+      "evidence": [
+        ".github/workflows/ci.yml"
+      ],
+      "result": "Pinned workflow and local equivalents. Hosted jobs pending publication"
+    },
+    "domain_validation": {
+      "status": "pass",
+      "evidence": [
+        "reports/docker.txt"
+      ],
+      "result": "Observed startup, enforced limits, recovery, rolling and recreate on ARM64"
+    }
+  },
   "critical_findings": [],
   "publication_approval": {
     "status": "pending"

@@ -108,3 +108,8 @@ M16 review closure. Replayed six initial failures. Docker trials plus separate r
 - M17 -> in_progress; evidence=none; commit=pending
 - M17 -> implemented; evidence=none; commit=pending
 - M17 -> validated; evidence=test -s LICENSE && test -s docs/interview.md && go run . validate examples/demo.json && python3 scripts/summary.py > /dev/null; commit=pending
+- M17 -> committed; evidence=none; commit=e8857d43626c4932a7a947bc6898c766a4eef112
+- M17 -> verified; evidence=test -s LICENSE && test -s docs/interview.md && go run . validate examples/demo.json && python3 scripts/summary.py > /dev/null; commit=e8857d43626c4932a7a947bc6898c766a4eef112
+- M18 -> in_progress; evidence=none; commit=pending
+- M18 -> implemented; evidence=none; commit=pending
+- M18 -> validated; evidence=make test && python3 ../../scripts/validate_quality_manifest.py . --stage portfolio && git diff --check; commit=pending

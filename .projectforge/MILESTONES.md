@@ -18,7 +18,7 @@
 | M14 | Scheduling experiments and profiling | yes | M13 | bench_test.go | python3 scripts/summary.py > /dev/null && go test ./... | `9e48a65f6929cd6bcf781a2e262ebf8bc53d563e` | verified |  |
 | M15 | CI and security controls | yes | M14 | .github | make test && test -s reports/security.md | `04dc29ca75caba1d488334c170325eee290af7e1` | verified |  |
 | M16 | Independent review and remediation | yes | M15 | reports/review.md | go test -race ./... && grep -q "orphan_count=0" reports/docker.txt && test -s reports/docker-390.png | `0db2ad2c8fb1cf479c09170733e5408911cd7331` | verified |  |
-| M17 | Technical documentation and evidence | yes | M16 | docs | test -s LICENSE && test -s docs/interview.md && go run . validate examples/demo.json && python3 scripts/summary.py > /dev/null |  | validated |  |
-| M18 | Release candidate | yes | M17 | reports/readiness.md | clean history tests scans and manifest |  | planned |  |
+| M17 | Technical documentation and evidence | yes | M16 | docs | test -s LICENSE && test -s docs/interview.md && go run . validate examples/demo.json && python3 scripts/summary.py > /dev/null | `e8857d43626c4932a7a947bc6898c766a4eef112` | verified |  |
+| M18 | Release candidate | yes | M17 | reports/readiness.md | make test && python3 ../../scripts/validate_quality_manifest.py . --stage portfolio && git diff --check |  | validated |  |
 
 All template categories integrated above. Unit tests accompany each change, properties belong to M03 and M14, migrations beyond the initial format and public release execution are outside this preapproval candidate.
