@@ -1,5 +1,5 @@
 {
-  "stage": "portfolio",
+  "stage": "publication",
   "domain": "distributed systems",
   "complexity": "advanced",
   "acceptance_criteria": [
@@ -126,6 +126,8 @@
   },
   "critical_findings": [],
   "publication_approval": {
-    "status": "pending"
+    "status": "approved",
+    "candidate": "2a7beb4a0b4226bcc4134402aec6fe53b0dc4273",
+    "record": ".projectforge/release-review.md"
   }
 }

@@ -124,3 +124,7 @@ M18 verified on main. Awaiting mandatory human implementation and results review
 - KS_IMAGE and KS_SOCKET set for race coverage with go test -race -count=1 -v -coverprofile against the root package. 26 pass, three opt-in skips run separately through scripts/measure.sh and scripts/browser.sh --docker. Browser workflow verified on both modes.
 - Two placement passes, three profile runs and two actual fault matrices under reports. No physical cluster or hosted results.
 - Validated all 108 ordered records with validate_milestones.py at portfolio. Corrected Markdown delimiters for command alternation using the unchanged event evidence. Each milestone links to a distinct nonempty commit. Graphify refreshed locally.
+
+## Release authorization · 2026-12-30
+
+The owner approved the implementation and measured results at 2a7beb4a0b4226bcc4134402aec6fe53b0dc4273 under MIT. This supersedes the pending review handoff. See release-review.md. The original 18 milestone commits and 108 lifecycle events remain unchanged. Hosted CI verifies functionality separately from the local ARM64 experiments.

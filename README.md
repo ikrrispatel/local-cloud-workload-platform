@@ -68,3 +68,9 @@ The measurement and browser commands write reports, so use a disposable checkout
 - [Interview lab](docs/interview.md) and [evidence-backed résumé material](reports/resume-evidence.md)
 
 Developed with AI assistance. Tests and measurements are local. MIT licensed.
+
+## When did placement improve?
+
+Across 50 paired traces of 10,000 simulated arrivals each, the resource-aware policy admitted 77 more jobs in total than round-robin. The median difference was zero. Bursts favored round-robin. Each dot below is one paired difference computed from [the original data](reports/placement.csv). Squares show the average for each workload family.
+
+![Admissions compared with round-robin for ten workload families](reports/placement.png)
