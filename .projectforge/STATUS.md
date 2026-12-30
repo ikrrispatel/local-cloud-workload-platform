@@ -113,3 +113,14 @@ M16 review closure. Replayed six initial failures. Docker trials plus separate r
 - M18 -> in_progress; evidence=none; commit=pending
 - M18 -> implemented; evidence=none; commit=pending
 - M18 -> validated; evidence=make test && python3 ../../scripts/validate_quality_manifest.py . --stage portfolio && git diff --check; commit=pending
+- M18 -> committed; evidence=none; commit=5d3f9d41e35872e45f6b037b5dedfdf9a3a146e0
+- M18 -> verified; evidence=make test && python3 ../../scripts/validate_quality_manifest.py . --stage portfolio && git diff --check; commit=5d3f9d41e35872e45f6b037b5dedfdf9a3a146e0
+
+## Handoff · 2026-12-30
+
+M18 verified on main. Awaiting mandatory human implementation and results review. The local portfolio gate passed. The publication gate passed tests and security, then rejected the portfolio-stage manifest with pending approval. No remote, tag or hosted CI. Preserve this candidate and its private source receipt. Next action is to review this exact tree, record authorization, rerun the publication gate and only then publish and verify hosted workflows.
+
+- make test, go test -race ./..., Staticcheck, govulncheck, npm audit, Gitleaks history and directory, Semgrep, AgentShield and Trivy image and filesystem passed. See reports/security.md for scanner scope and remediation.
+- KS_IMAGE and KS_SOCKET set for race coverage with go test -race -count=1 -v -coverprofile against the root package. 26 pass, three opt-in skips run separately through scripts/measure.sh and scripts/browser.sh --docker. Browser workflow verified on both modes.
+- Two placement passes, three profile runs and two actual fault matrices under reports. No physical cluster or hosted results.
+- Validated all 108 ordered records with validate_milestones.py at portfolio. Corrected Markdown delimiters for command alternation using the unchanged event evidence. Each milestone links to a distinct nonempty commit. Graphify refreshed locally.
