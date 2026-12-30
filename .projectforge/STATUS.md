@@ -64,3 +64,8 @@ Local candidate on main. Independent review and human release decision pending. 
 - M09 -> in_progress; evidence=none; commit=pending
 - M09 -> implemented; evidence=none; commit=pending
 - M09 -> validated; evidence=go test -run TestRoute; commit=pending
+- M09 -> committed; evidence=none; commit=f95cd5e7f006a4185a8922d260ab9204a768b592
+- M09 -> verified; evidence=go test -run TestRoute; commit=f95cd5e7f006a4185a8922d260ab9204a768b592
+- M10 -> in_progress; evidence=none; commit=pending
+- M10 -> implemented; evidence=none; commit=pending
+- M10 -> validated; evidence=go test -run "TestAPI|TestSpec"; commit=pending

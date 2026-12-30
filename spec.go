@@ -59,6 +59,9 @@ func strict(b []byte, out any) error {
 		if e != nil || v == nil {
 			return false
 		}
+		if t.Kind() == reflect.Pointer {
+			t = t.Elem()
+		}
 		if t.Kind() != reflect.Struct {
 			_, nested := v.(json.Delim)
 			return !nested
