@@ -81,3 +81,5 @@ Local candidate on main. Independent review and human release decision pending. 
 M12 UI verification. scripts/browser.sh passed using Chromium at 1360 and 390 px in simulator mode, including invalid login, deploy, logs, scale, rollback and removal. Go race suite passed through CLI. Next real fault trials.
 - M12 -> implemented; evidence=none; commit=pending
 - M12 -> validated; evidence=node --check ui/app.js && test -s reports/console-390.png && test -s reports/console-1360.png && go test ./...; commit=pending
+- M12 -> committed; evidence=none; commit=5f481ca0d0332b0111cecf69f05ed54a8d2c9d28
+- M12 -> verified; evidence=node --check ui/app.js && test -s reports/console-390.png && test -s reports/console-1360.png && go test ./...; commit=5f481ca0d0332b0111cecf69f05ed54a8d2c9d28
