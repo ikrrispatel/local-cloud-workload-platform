@@ -6,8 +6,8 @@
 | M02 | Strict workload contract | yes | M01 | spec.go | go test -run TestSpec | `9da99a76d5f39b484e3b1ec909438220626fbb21` | verified |  |
 | M03 | Placement and resource inventory | yes | M02 | schedule.go | go test -run TestPlace | `9a698e72565cb133a62c4f5570dfe99a9c50f24a` | verified |  |
 | M04 | Durable admission and history | yes | M03 | store.go | go test -run TestStore | `0c4cd6af656340653ad9ce8444e98e2f85f4551d` | verified |  |
-| M05 | Runtime abstraction and simulation | yes | M04 | runtime.go | go test -run TestSim |  | validated |  |
-| M06 | Docker and constrained image | yes | M05 | docker.go | TestDocker real cgroups labels and cleanup |  | planned |  |
+| M05 | Runtime abstraction and simulation | yes | M04 | runtime.go | go test -run TestSim | `e4f733e6c03c36ee743daa6e2eed9eb17c84f92b` | verified |  |
+| M06 | Docker and constrained image | yes | M05 | docker.go | go test -count=1 -v -run TestDocker |  | validated |  |
 | M07 | Reconciliation and backoff | yes | M06 | controller.go | TestRecover interrupted calls and retry ceiling |  | planned |  |
 | M08 | Rollout and rollback | yes | M07 | deploy.go | TestRoll health gating and scale |  | planned |  |
 | M09 | Discovery and routing | yes | M08 | route.go | TestRoute live rotation removal |  | planned |  |

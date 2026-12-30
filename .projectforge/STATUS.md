@@ -44,3 +44,8 @@ Local candidate on main. Independent review and human release decision pending. 
 - M05 -> in_progress; evidence=none; commit=pending
 - M05 -> implemented; evidence=none; commit=pending
 - M05 -> validated; evidence=go test -run TestSim; commit=pending
+- M05 -> committed; evidence=none; commit=e4f733e6c03c36ee743daa6e2eed9eb17c84f92b
+- M05 -> verified; evidence=go test -run TestSim; commit=e4f733e6c03c36ee743daa6e2eed9eb17c84f92b
+- M06 -> in_progress; evidence=none; commit=pending
+- M06 -> implemented; evidence=none; commit=pending
+- M06 -> validated; evidence=go test -count=1 -v -run TestDocker; commit=pending
