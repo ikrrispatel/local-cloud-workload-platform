@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KeelSprig · Local workloads</title><link rel="stylesheet" href="/app.css"><script defer src="/app.js"></script></head>
+<body>
+<header><div><svg aria-hidden="true" width="33" height="33" viewBox="0 0 36 36" fill="none" stroke="#5be4ba" stroke-width="3"><path d="M3 10 18 3 33 10 18 17Z M3 18 18 25 33 18 M3 26 18 33 33 26"/></svg>KeelSprig <span id="mode">Disconnected</span></div></header>
+<main>
+<form id="login"><h1>Local connection</h1><label>Operator token <input type="password" id="key" autocomplete="off" required></label><button class="primary">Connect</button></form>
+<p role="alert" id="error"></p>
+<section hidden id="console">
+<div class="line"><h1>Workloads</h1><button class="primary" id="new">New workload</button></div>
+<div id="capacity"></div>
+<div id="list"></div>
+<div class="split"><article><h2>Replica inspector</h2><div id="replicas"></div></article>
+<article><h2>Lifecycle events</h2><div id="events"></div></article></div>
+</section>
+<dialog><h2 id="title"></h2><pre id="output"></pre><textarea hidden rows="16" id="spec" aria-label="Workload JSON"></textarea><p id="issue" role="alert"></p><div class="line"><button id="close">Close</button><button hidden class="primary" id="apply">Deploy</button></div></dialog>
+</main></body></html>

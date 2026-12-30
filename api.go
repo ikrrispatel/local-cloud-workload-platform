@@ -40,6 +40,9 @@ func api(c *Controller, token string, wake chan<- struct{}) http.Handler {
 			return
 		}
 		path := r.URL.Path
+		if r.Method == "GET" && static(w, path) {
+			return
+		}
 		if token == "" || subtle.ConstantTimeCompare([]byte("Bearer "+token), []byte(r.Header.Get("Authorization"))) != 1 {
 			fail(401)
 			return

@@ -74,3 +74,10 @@ Local candidate on main. Independent review and human release decision pending. 
 - M11 -> in_progress; evidence=none; commit=pending
 - M11 -> implemented; evidence=none; commit=pending
 - M11 -> validated; evidence=go test -run "TestCLI|TestAPI" && go build -o ../../.tooling/p019/keelsprig .; commit=pending
+- M11 -> committed; evidence=none; commit=297249855756b72786fe89fcc0b06549d1241a13
+- M11 -> verified; evidence=go test -run "TestCLI|TestAPI" && go build -o ../../.tooling/p019/keelsprig .; commit=297249855756b72786fe89fcc0b06549d1241a13
+- M12 -> in_progress; evidence=none; commit=pending
+
+M12 UI verification. scripts/browser.sh passed using Chromium at 1360 and 390 px in simulator mode, including invalid login, deploy, logs, scale, rollback and removal. Go race suite passed through CLI. Next real fault trials.
+- M12 -> implemented; evidence=none; commit=pending
+- M12 -> validated; evidence=node --check ui/app.js && test -s reports/console-390.png && test -s reports/console-1360.png && go test ./...; commit=pending
